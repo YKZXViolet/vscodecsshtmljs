@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评论交互</title>
+    <style>
+        .comment{
+            margin: 12px 0 ;
+            padding: 8px;
+            border: 1px solid #ccc;
+        }
+        button{
+            padding: 4px 8px;
+            cursor: pointer;
+
+        }
+        .selected{
+            background-color: blue;
+            color: white;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="comment" id="1">
+        <p>评论1</p>
+    <button class="upBtn">up</button>
+    <button class="downBtn">down</button>
+    </div>
+    <div class="comment" id="2">
+        <p>评论2</p>
+    <button class="upBtn">up</button>
+    <button class="downBtn">down</button>
+    </div><div class="comment" id="3">
+        <p>评论3</p>
+    <button class="upBtn">up</button>
+    <button class="downBtn">down</button>
+    </div>
+    <br>
+    <button id="checkBtn">check rating</button>
+
+
+    <script>
+        document.querySelectorAll('.upBtn,.downBtn').forEach(btn =>{
+            btn.addEventListener('click',function(){
+                const commentDiv = this.closest('.comment')
+                const upBtn = commentDiv.querySelector('.upBtn')
+                const downBtn = commentDiv.querySelector('.downBtn')
+                if(this.classList.contains('selected')){
+                   this.classList.remove('selected')
+                }else{
+                    upBtn.classList.remove('selected')
+                    downBtn.classList.remove('selected')
+                    this.classList.add('selected')
+                }
+            })
+        })
+        document.querySelector('#checkBtn').addEventListener('click',function(){
+            const totalUp = document.querySelectorAll('.upBtn.selected').length
+            const totalDown = document.querySelectorAll('.downBtn.selected').length
+            alert(`${totalUp},${totalDown}`)
+        })
+    </script>
+    
+
+</body>
+</html>
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+      button:hover{
+        border: 1px solid blue;
+
+      }
+      button.active{
+        background-color: blue;
+        color: white;
+
+      }
+    </style>
+</head>
+<body>
+    <div class="muban">
+        <p>pinglun111</p>
+        <button class="upBtn">up</button>
+        <button class="downBtn">down</button>
+
+    </div>
+    <div class="muban">
+        <p>pinglun222</p>
+        <button class="upBtn">up</button>
+        <button class="downBtn">down</button>
+
+    </div><div class="muban">
+        <p>pinglun333</p>
+        <button class="upBtn">up</button>
+        <button class="downBtn">down</button>
+
+    </div>
+    <button class="check">checkRating</button>
+    <script>
+        const mubanList = document.querySelectorAll('.muban')
+        mubanList.forEach(muban=>{
+            const upBtn = muban.querySelector('.upBtn')
+            const downBtn = muban.querySelector('.downBtn')
+            upBtn.addEventListener('click',function(){
+                if(upBtn.classList.contains('active')){
+                    upBtn.classList.remove('active')
+                }else{
+                    upBtn.classList.add('active')
+                    downBtn.classList.remove('active')
+
+                }
+
+            })
+            downBtn.addEventListener('click',function(){
+                if(downBtn.classList.contains('active')){
+                    downBtn.classList.remove('active')
+                }else{
+                    downBtn.classList.add('active')
+                    upBtn.classList.remove('active')
+                    
+                }
+        })
+    })
+    const check = document.querySelector('.check')
+    check.addEventListener('click',function(){
+        const totalup = document.querySelectorAll('.upBtn.active').length
+        const totaldown = document.querySelectorAll('.downBtn.active').length
+        alert(`summary:\n\ttotalup:${totalup}\n\ttotaldown:${totaldown}`)
+
+
+    })
+    </script>
+</body>
+</html> -->

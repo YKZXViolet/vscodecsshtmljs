@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            box-sizing: border-box;
+        }
+        .box1{
+            display: inline-block;
+            margin: 5px;
+        }
+        .box1 input{
+            display: none;
+        }
+        .box1 label{
+            display: flex;
+            width: 80px;
+            height: 80px;
+            border: 1px solid #000;
+            justify-content: center;
+            align-items: center;
+
+        }
+        .box1 input:checked+label{
+            background-color: gold;
+            border-width: 3px;
+
+        }
+        body{
+            counter-reset: sumtotal 0;
+
+        }
+        #num10:checked + label{
+            counter-increment: sumtotal  10;
+        }
+        #num32:checked + label{
+            counter-increment: sumtotal  32;
+        }#num64:checked + label{
+            counter-increment: sumtotal  64;
+        }#num-15:checked + label{
+            counter-increment: sumtotal  -15;
+        }
+        .sum::after{
+            content:counter(sumtotal)
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="box">
+        <div class="box1">
+            <input type="checkbox" id="num10"><label for="num10">10</label>
+        </div>
+
+        <div class="box1">
+            <input type="checkbox" id="num32"><label for="num32">32</label>
+        </div>
+
+        <div class="box1">
+            <input type="checkbox" id="num64"><label for="num64">64</label>
+        </div>
+
+        <div class="box1">
+            <input type="checkbox" id="num-15"><label for="num-15">-15</label>
+        </div>
+        <div class="sum">Sum</div>
+    </div>
+</body>
+</html>

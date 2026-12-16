@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+</head>
+<body>
+    <script>
+        const code = document.querySelector('.code')
+        let flag = true
+        code.addEventListener('click', function(){
+            if(flag){
+                let i = 5
+            code.innerHTML = `0${i}秒后重新获取`
+            let timerId = setInterval(function(){
+                i--
+                code.innerHTML= `0${i}秒后重新获取`
+                jf (i === 0){
+                    clearInterval(timerId)
+               
+                    code.innerHTML = `重新获取`
+                    flag = true
+                }
+            },1000)
+            }
+            
+        })
+    </script>
+</body>
+</html>

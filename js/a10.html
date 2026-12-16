@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!-- 文档声明：HTML5标准 -->
+<html lang="en">
+<!-- 根标签，语言英文 -->
+<head>
+    <!-- 字符编码：UTF-8，防止中文乱码 -->
+    <meta charset="UTF-8">
+    <!-- 视口适配，防止移动端错乱 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 页面标题 -->
+    <title>C10 Mini File Explorer</title>
+    <style>
+        /* 全局重置：清除默认内外边距，盒模型统一 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* 页面整体字体，单色背景，模拟编辑器深色主题 */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1e1e1e;
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        /* 顶部标题栏 */
+        .title-bar {
+            height: 32px;
+            background-color: #323233;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 14px;
+        }
+        /* 主体容器：侧边栏 + 主内容区，横向布局 */
+        .main-wrap {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        /* 侧边文件树面板 */
+        .sidebar {
+            width: 220px;
+            background-color: #252526;
+            padding: 8px;
+            overflow-y: auto;
+        }
+        /* 打开文件夹按钮样式 */
+        #openFolderBtn {
+            padding: 6px 10px;
+            cursor: pointer;
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            margin-bottom: 8px;
+        }
+        /* 按钮hover效果 */
+        #openFolderBtn:hover {
+            background-color: #1177bb;
+        }
+        /* 文件树ul，清除默认列表样式 */
+        .tree-ul {
+            list-style: none;
+        }
+        /* 树节点行，鼠标悬浮变色 */
+        .tree-item {
+            padding: 2px 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tree-item:hover {
+            background-color: #37373d;
+        }
+        /* 文件夹文字颜色 */
+        .folder-text {
+            color: #dcb67a;
+        }
+        /* 文件文字颜色 */
+        .file-text {
+            color: #cccccc;
+        }
+        /* 缩进：子文件夹向右偏移 */
+        .indent-1 { padding-left: 16px; }
+        .indent-2 { padding-left: 32px; }
+        .indent-3 { padding-left: 48px; }
+        .indent-4 { padding-left: 64px; }
+        /* 标签栏容器 */
+        .tab-bar {
+            height: 30px;
+            background-color: #2d2d2d;
+            display: flex;
+            overflow-x: auto;
+        }
+        /* 单个标签样式 */
+        .tab {
+            padding: 4px 10px;
+            border-right: 1px solid #1e1e1e;
+            font-size: 13px;
+            cursor: pointer;
+            background-color: #2d2d2d;
+        }
+        /* 激活的标签高亮 */
+        .tab.active {
+            background-color: #1e1e1e;
+        }
+        /* 代码编辑区域 */
+        .code-area {
+            flex: 1;
+            padding: 10px;
+            overflow: auto;
+        }
+        /* 文本框：铺满代码区，深色背景，等宽字体 */
+        #codeEditor {
+            width: 100%;
+            height: 100%;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            outline: none;
+            font-family: monospace;
+            font-size: 14px;
+            resize: none;
+        }
+        /* 底部状态栏 */
+        .status-bar {
+            height: 22px;
+            background-color: #007acc;
+            font-size: 12px;
+            padding: 2px 8px;
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部标题栏 -->
+    <div class="title-bar">
+        Mini File Explorer
+    </div>
+    <!-- 主体容器 -->
+    <div class="main-wrap">
+        <!-- 侧边资源管理器面板 -->
+        <div class="sidebar">
+            <!-- 打开文件夹按钮，选中文件夹后JS隐藏 -->
+            <button id="openFolderBtn">Open Folder</button>
+            <!-- 文件树挂载容器 -->
+            <div id="treeRoot"></div>
+        </div>
+        <!-- 右侧区域：标签栏 + 代码区 -->
+        <div style="flex:1;display:flex;flex-direction:column;">
+            <!-- 标签栏 -->
+            <div class="tab-bar" id="tabBar"></div>
+            <!-- 代码编辑区 -->
+            <div class="code-area">
+                <textarea id="codeEditor" readonly placeholder="Select a file from the sidebar"></textarea>
+            </div>
+        </div>
+    </div>
+    <!-- 底部状态栏 -->
+    <div class="status-bar" id="statusBar">Ready</div>
+
+    <script>
+        // 获取DOM元素
+        const openFolderBtn = document.getElementById("openFolderBtn");
+        const treeRoot = document.getElementById("treeRoot");
+        const tabBar = document.getElementById("tabBar");
+        const codeEditor = document.getElementById("codeEditor");
+        const statusBar = document.getElementById("statusBar");
+
+        // 全局变量：当前打开文件夹句柄、当前激活文件句柄、标签数组
+        let rootDirHandle = null;
+        let activeFileHandle = null;
+        let tabList = [];
+
+        /**
+         * 异步函数：打开本地文件夹（浏览器原生FileSystem API）
+         * 仅本地读取，不会上传任何内容到服务器
+         */
+        openFolderBtn.addEventListener("click", async () => {
+            try {
+                // 调用浏览器文件夹选择弹窗，安全上下文才能使用
+                rootDirHandle = await window.showDirectoryPicker();
+                // 选中文件夹后，隐藏Open Folder按钮（赛题要求）
+                openFolderBtn.style.display = "none";
+                // 更新状态栏
+                statusBar.textContent = "Folder loaded: " + rootDirHandle.name;
+                // 递归渲染文件树，从根目录开始，缩进层级0
+                await renderTree(rootDirHandle, treeRoot, 0);
+            } catch (err) {
+                // 用户取消选择或者浏览器不支持API时捕获错误
+                statusBar.textContent = "Open folder failed or cancelled";
+                console.error(err);
+            }
+        });
+
+        /**
+         * 递归渲染目录树
+         * @param {FileSystemDirectoryHandle} dirHandle 当前目录句柄
+         * @param {HTMLElement} parentDom 挂载的父DOM节点
+         * @param {number} level 缩进层级 0/1/2/3...
+         */
+        async function renderTree(dirHandle, parentDom, level) {
+            // 新建ul列表承载当前目录下的子项
+            const ul = document.createElement("ul");
+            ul.className = "tree-ul";
+
+            // 收集当前目录所有子条目
+            const entries = [];
+            for await (const entry of dirHandle.values()) {
+                entries.push(entry);
+            }
+
+            // ✅赛题排序规则：文件夹在前，文件在后；同组内字母升序
+            entries.sort((a, b) => {
+                // 如果类型不一样，directory（文件夹）排前面
+                if (a.kind !== b.kind) {
+                    return a.kind === "directory" ? -1 : 1;
+                }
+                // 同名类型，按字母顺序localeCompare
+                return a.name.localeCompare(b.name);
+            });
+
+            // 遍历排序后的条目，生成树节点
+            for (const entry of entries) {
+                const li = document.createElement("li");
+                const itemDiv = document.createElement("div");
+                // 基础样式类
+                itemDiv.className = "tree-item";
+                // 根据层级设置缩进class
+                if(level === 1) itemDiv.classList.add("indent-1");
+                if(level === 2) itemDiv.classList.add("indent-2");
+                if(level === 3) itemDiv.classList.add("indent-3");
+                if(level === 4) itemDiv.classList.add("indent-4");
+
+                if(entry.kind === "directory"){
+                    // 文件夹节点
+                    itemDiv.innerHTML = `<span class="folder-text">📁 ${entry.name}</span>`;
+                    // 点击文件夹：递归展开子目录
+                    itemDiv.onclick = async () => {
+                        // 判断是否已经展开，防止重复渲染
+                        if(li.querySelector("ul")) return;
+                        await renderTree(entry, li, level + 1);
+                    }
+                }else{
+                    // 文件节点
+                    itemDiv.innerHTML = `<span class="file-text">📄 ${entry.name}</span>`;
+                    // 点击文件：读取文件内容、新增标签、加载到代码区
+                    itemDiv.onclick = async () => {
+                        await openFile(entry);
+                    }
+                }
+                // 把行节点放入li，li放入ul
+                li.appendChild(itemDiv);
+                ul.appendChild(li);
+            }
+            // 把ul挂载到父容器
+            parentDom.appendChild(ul);
+        }
+
+        /**
+         * 打开文件，读取文本内容，切换标签
+         * @param {FileSystemFileHandle} fileHandle 文件句柄
+         */
+        async function openFile(fileHandle) {
+            try {
+                // 获取文件对象
+                const fileObj = await fileHandle.getFile();
+                // 读取纯文本
+                const textContent = await fileObj.text();
+                // 把内容放到代码编辑框
+                codeEditor.value = textContent;
+                // 更新当前激活文件
+                activeFileHandle = fileHandle;
+                // 更新状态栏
+                statusBar.textContent = "Opened: " + fileHandle.name;
+                // 检查标签是否已经存在，不存在就新增标签
+                const existTabIndex = tabList.findIndex(t => t.name === fileHandle.name);
+                if(existTabIndex === -1){
+                    tabList.push({
+                        name: fileHandle.name,
+                        handle: fileHandle
+                    });
+                    createTab(fileHandle.name, fileHandle);
+                }
+                // 刷新所有标签激活状态
+                refreshTabActive(fileHandle.name);
+            }catch(err){
+                statusBar.textContent = "Read file error";
+                console.error(err);
+            }
+        }
+
+        /**
+         * 创建标签DOM
+         * @param {string} fileName 文件名
+         * @param {FileSystemFileHandle} handle 文件句柄
+         */
+        function createTab(fileName, handle){
+            const tabDom = document.createElement("div");
+            tabDom.className = "tab";
+            tabDom.textContent = fileName;
+            tabDom.dataset.name = fileName;
+            // 点击标签切换文件
+            tabDom.onclick = async () => {
+                await openFile(handle);
+            }
+            tabBar.appendChild(tabDom);
+        }
+
+        /**
+         * 刷新标签激活样式，只有当前文件标签高亮
+         * @param {string} activeName 激活文件名
+         */
+        function refreshTabActive(activeName){
+            // 遍历所有标签，清除active
+            const allTabs = tabBar.querySelectorAll(".tab");
+            allTabs.forEach(tab=>{
+                tab.classList.remove("active");
+                if(tab.dataset.name === activeName){
+                    tab.classList.add("active");
+                }
+            })
+        }
+    </script>
+</body>
+</html>

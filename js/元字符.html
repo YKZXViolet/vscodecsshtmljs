@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元字符类</title>
+    <style>
+        span{
+            display: inline-block;
+            width: 250px;
+            height: 30px;
+            vertical-align: middle;
+            line-height: 30px;
+            padding-left: 30px;
+        }
+        .error{
+            color: red;
+            /* background: url(); */
+        }
+        .right{
+            color: green;
+            /* background: url(); */
+        }
+
+
+    </style>
+</head>
+<body>
+    <input type="text">
+    <span></span>
+    <script>
+        const reg = /^[a-zA-Z0-9-_]{6,16}$/
+        const input = document.querySelector('input')
+        const span = input.nextElementSibling
+        input.addEventListener('blur',function(){
+            if (reg.test(this.value)){
+                span.innerHTML = '输入正确'
+                span.classList.add('right')
+            }else{
+                span.innerHTML = '输入6~16'
+                span.classList.add('error')
+                // span.className ='error'  //or
+
+            }
+        })
+
+        //闭包
+        function outer() {
+            let a = 10
+            function fn(){
+                console.log(a)
+            }
+            fn()
+        }
+        outer()
+    </script>
+</body>
+</html>

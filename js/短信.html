@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .addBtn{
+            background-color: blue;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <div class="title">
+            <h1>TODULIST</h1>
+
+        </div>
+        <div class="box2">
+            <input type="text" placeholder="" class="input">
+            <button class="addBtn">add</button>
+        </div>
+        <div class="box3">
+            
+        </div>
+
+    </div>
+    <script>
+        const input = document.querySelector('.input')
+        const add = document.querySelector('.addBtn')
+        const deletes = document.querySelector('.delete')
+        const done = document.querySelector('.done')
+        const box2 = document.querySelector('.box2')
+        const box3 = document.querySelector('.box3')
+        add.addEventListener('click', function () {
+            const shuru = input.value.trim()
+            if (shuru === '') return
+            const item = `<div class="box4"><span class="span">${shuru}</span>
+            <button class="done">done</button>
+            <button class="delete">delete</button></div> `
+
+            box3.innerHTML += item
+            input.value = ''
+        })
+        box3.addEventListener('click',function(e){
+            if(e.target.classList.contains('done')){
+                const textitem = e.target.closest('.box4')
+                textitem.querySelector('.span').style.textDecoration = 'line-through'
+
+            }
+            if(e.target.classList.contains('delete')){
+                const textitem = e.target.closest('.box4')
+                textitem.remove()
+            }
+        })
+
+    </script>
+</body>
+
+</html>

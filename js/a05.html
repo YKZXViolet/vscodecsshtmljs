@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>a05 波浪进度圆【双修复：0%隐藏，100%填满】</title>
+    <style>
+        body {
+            margin: 0;
+            display: grid;
+            place-items: center;
+            min-height: 100vh;
+            background: #222;
+            gap: 30px;
+        }
+        .circle {
+            width: 250px;
+            height: 250px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+        .wave {
+            width: 600px; /* 加大波浪尺寸，解决100%顶部缺口 */
+            height: 600px;
+            background: rgb(130, 130, 233);
+            position: absolute;
+            left: 50%;
+            border-radius: 42%;
+            transform: translateX(-50%);
+            transition: top 0.1s ease;
+            animation: r 4s linear infinite;
+        }
+        .text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font: bold 30px sans-serif;
+            color: #555;
+            z-index: 1;
+            mix-blend-mode: difference;
+        }
+        @keyframes r {
+            0% {
+                transform: translateX(-50%) rotate(0deg);
+            }
+            100% {
+                transform: translateX(-50%) rotate(360deg);
+            }
+        }
+        input {
+            width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div class="circle">
+        <div class="wave" id="w"></div>
+        <span class="text" id="t">50%</span>
+    </div>
+    <input type="range" id="s" value="50" min="0" max="100" step="0.1">
+
+    <script>
+        const s = document.getElementById('s')
+        const w = document.getElementById('w')
+        const t = document.getElementById('t')
+
+        const updateWave = (e) => {
+            let val = parseFloat(e?.target?.value ?? s.value)
+            if (val < 0) val = 0
+            if (val > 100) val = 100
+            t.innerText = val + '%'
+
+            // 核心计算公式：调整偏移，兼顾0%和100%
+            if (val === 0) {
+                w.style.visibility = 'hidden'
+                w.style.animation = 'none'
+            } else {
+                w.style.visibility = 'visible'
+                w.style.animation = 'r 4s linear infinite'
+                // 重点！这个公式：val=100时，top=-10%，往上多挪，盖住顶部缺口
+                w.style.top = (100 - val - 10) + '%'
+            }
+        }
+        s.oninput = updateWave
+        updateWave()
+    </script>
+</body>
+</html>

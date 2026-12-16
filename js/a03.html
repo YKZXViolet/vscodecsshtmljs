@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- 声明文档为HTML5文档类型 -->
+<html lang="en">
+<!-- html根标签，页面语言设置为英文 -->
+<head>
+<meta charset="UTF-8">
+<!-- 设置字符编码为UTF‑8，防止文字乱码 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 移动端适配：视口宽度等于设备宽度，初始缩放比例1倍 -->
+<title>C3</title>
+<!-- 浏览器标签页标题 -->
+<style>
+*{
+    margin: 0;
+    /* 清除所有元素默认外边距 */
+    padding: 0;
+    /* 清除所有元素默认内边距 */
+    box-sizing: border-box;
+    /* 盒模型：宽高包含边框与内边距，不会撑大盒子 */
+}
+body{
+    min-height: 100vh;
+    /* 页面最小高度占满整个视口高度 */
+    background: black;
+    /* 深色页面背景，使用英文颜色名black替代十六进制#111 */
+    display: grid;
+    /* 使用grid网格布局 */
+    place-items: center;
+    /* 网格内元素水平、垂直双向居中 */
+}
+.grad-text{
+    font-size: 6rem;
+    /* 设置字体大小6倍根字体大小 */
+    font-style: italic;
+    /* 文本斜体渲染，C3题目要求 */
+    transform: scaleX(1.3);
+    /* X轴横向拉伸文本，放大宽度，方便观察渐变扫过效果 */
+    font-weight: bold;
+    /* 字体加粗 */
+    background: linear-gradient(90deg, royalblue, tomato, gold, mediumseagreen, royalblue);
+    /* 横向线性渐变，使用英文命名颜色；90deg从左向右；首尾同色实现无缝循环 */
+    background-size: 200% 100%;
+    /* 渐变背景宽度放大为原来2倍，高度不变，给滚动留出空间 */
+    background-clip: text;
+    /* 将背景裁剪限定到文字区域，只有文字区域显示背景渐变 */
+    -webkit-background-clip: text;
+    /* webkit内核浏览器兼容前缀，适配Chrome等浏览器文字裁剪背景 */
+    color: transparent;
+    /* 文字本身设置为透明，才能显示裁剪后的渐变背景 */
+    animation: gradMove 4s linear infinite;
+    /* 引用gradMove动画，时长4秒，匀速播放，无限循环 */
+}
+@keyframes gradMove{
+/* 定义名为gradMove的关键帧动画 */
+    0%{
+        background-position: 200% 0;
+        /* 动画起始：背景位置X在200%，渐变在最右侧，准备从右向左扫过文字 */
+    }
+    100%{
+        background-position: 0% 0;
+        /* 动画结束：背景位置X在0%，渐变滚动到最左侧；实现从右向左流动 */
+    }
+}
+</style>
+</head>
+<body>
+<div class="grad-text">SpeedTest</div>
+<!-- 目标文本元素，页面中央单行文本，渐变流动效果载体 -->
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"> <!-- 设置网页编码为UTF-8，防止中文乱码 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 适配移动端屏幕 -->
+    <title>Document</title> <!-- 网页标题 -->
+    <style>
+        *{
+            margin: 0; /* 清除所有元素默认外边距 */
+            padding: 0; /* 清除所有元素默认内边距 */
+            box-sizing: border-box; /* 盒模型：padding、border不会撑大元素总宽高 */
+        }
+        .box{
+            width: 100vw; /* 父盒子宽度占满视口宽度 */
+            height: 100vh; /* 父盒子高度占满视口高度 */
+        }
+        .box2{
+            display: flex; /* 开启弹性布局 */
+            position: relative; /* 相对定位，给子元素定位做参照 */
+            justify-content: center; /* 水平方向居中 */
+            align-items: center; /* 垂直方向居中 */
+            background-color: cyan; /* 背景青色，和你原来保持一致 */
+            width: 100%; /* 宽度继承父盒子100% */
+            height: 100%; /* 高度继承父盒子100% */
+        }
+        .box3{
+            text-align: center; /* 内部文字全部居中 */
+        }
+        h2{
+            margin-bottom: 25px; /* 标题下方外边距，和计时器拉开距离 */
+            font-size: 40px; /* 标题文字大小 */
+        }
+        .jishiqi{
+            background-color: black; /* 计时器面板黑色背景 */
+            color: white; /* 时间文字白色 */
+            font-size: 55px; /* 时间数字字号 */
+            padding: 20px 35px; /* 面板上下、左右内边距 */
+            border-radius: 6px; /* 面板圆角 */
+            margin-bottom: 25px; /* 面板下方外边距，隔开按钮 */
+            letter-spacing: 3px; /* 数字之间拉开间距 */
+        }
+        .anniu{
+            display: flex; /* 按钮横向排列 */
+            gap: 15px; /* 两个按钮之间的空隙 */
+            justify-content: center; /* 按钮组居中 */
+        }
+        button{
+            padding: 14px 30px; /* 按钮内边距 */
+            border: none; /* 去掉按钮默认边框 */
+            border-radius: 5px; /* 按钮圆角 */
+            font-size: 22px; /* 按钮文字大小 */
+            cursor: pointer; /* 鼠标放上去变成小手样式 */
+            color: white; /* 按钮文字白色 */
+        }
+        #start{
+            background-color: darkorange; /* Start按钮橙色，匹配样图 */
+        }
+        #reset{
+            background-color: red; /* Reset按钮红色，匹配样图 */
+        }
+    </style>
+</head>
+<body>
+    <div class="box"> <!-- 最外层容器 -->
+        <div class="box2"> <!-- 青色背景居中容器 -->
+            <div class="box3"> <!-- 内容容器，包裹标题、计时面板、按钮 -->
+                <h2>Timer</h2> <!-- 计时器标题 -->
+                <div class="jishiqi" id="shijian">00:00:00</div> <!-- 时间显示盒子 -->
+                <div class="anniu"> <!-- 按钮容器 -->
+                    <button id="start">Start</button> <!-- 开始/暂停切换按钮 -->
+                    <button id="reset" >Reset</button> <!-- 重置按钮 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取页面上的DOM元素
+        const shijianBox = document.getElementById('shijian'); // 获取时间显示盒子
+        const startBtn = document.getElementById('start'); // 获取开始暂停按钮
+        const resetBtn = document.getElementById('reset'); // 获取重置按钮
+
+        // 定义计时状态变量
+        let timer = null; // 定时器标识，用来关闭定时器
+        let isRun = false; // 标记计时器是否正在运行，false=停止，true=运行
+        let passTime = 0; // 记录已经流逝的总毫秒数
+
+        // 封装更新时间显示的函数
+        function updateTime(){
+            // 计算分钟：总毫秒 / 60000 取整数
+            let min = Math.floor(passTime / 60000);
+            // 计算秒：总毫秒对60000取余，再除以1000取整数
+            let sec = Math.floor((passTime % 60000) / 1000);
+            // 计算两位毫秒：余数除以10，得到0~99
+            let ms = Math.floor((passTime % 1000) / 10);
+
+            // padStart(2,'0') 作用：不足两位前面补0，保证格式00:00:00
+            min = String(min).padStart(2,'0');
+            sec = String(sec).padStart(2,'0');
+            ms = String(ms).padStart(2,'0');
+
+            // 把拼接好的时间放到页面盒子里
+            shijianBox.innerText = `${min}:${sec}:${ms}`;
+        }
+
+        // 给开始暂停按钮绑定点击事件
+        startBtn.onclick = function(){
+            if(isRun === false){
+                // 当前是停止状态 → 启动计时
+                isRun = true;
+                startBtn.innerText = 'Pause'; // 文字改成Pause
+                // 开启定时器，每10ms执行一次
+                timer = setInterval(function(){
+                    passTime = passTime + 10;
+                    updateTime(); // 更新页面时间
+                },10);
+            }else{
+                // 当前正在运行 → 暂停计时
+                isRun = false;
+                startBtn.innerText = 'Start'; // 文字改回Start
+                clearInterval(timer); // 清除定时器，停止累加
+            }
+        }
+
+        // 给重置按钮绑定点击事件
+        resetBtn.onclick = function(){
+            isRun = false; // 标记为停止状态
+            startBtn.innerText = 'Start'; // 按钮文字恢复Start
+            clearInterval(timer); // 关闭定时器
+            passTime = 0; // 流逝时间清零
+            updateTime(); // 刷新页面，回到00:00:00
+        }
+
+        // 页面加载完成，先渲染初始时间
+        updateTime();
+    </script>
+</body>
+</html>

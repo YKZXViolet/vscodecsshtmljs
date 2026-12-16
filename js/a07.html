@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        
+        @keyframes cardEnter{
+            0%{
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100%{
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes shimer{
+            0%{
+                background-position: -200% 0;
+
+            }
+            100%{
+                background-position: 200% 0 ;
+            }
+        }
+
+        .skeleton-card{
+            animation: cardEnter 0.6s ease forwards;
+            width: 600px;
+            padding: 30px;
+            border-radius: 16px;
+            background-color: #fff;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin: 50px auto;
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+
+        }
+        .skeleton-avatar,.skeleton-text-group > div,.skeleton-button{
+            background: linear-gradient(90deg,#e8e8e8 0%,#f2f2f2 50%,#e8e8e8 100%);
+            background-size: 400% 100%;
+            animation: shimer 1.5s infinite ease-in-out;
+            border-radius: 6px;
+        }
+        .skeleton-avatar{
+            width: 90px;
+            height: 90px;
+            border-radius: 8px;
+            flex-shrink: 0;
+
+        }
+        .skeleton-right{
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .skeleton-text-group{
+            margin-bottom: 24px;
+
+        }
+        .skeleton-text-group > div{
+            height: 18px;
+            margin-bottom: 16px;
+
+        }
+        .skeleton-text-group .line1{
+            width: 100%;
+
+        }
+        .skeleton-text-group .line2{
+            width: 75%;
+
+        }
+        .skeleton-button{
+            width: 130px;
+            height: 38px;
+            border-radius: 20px;
+
+        }
+
+
+    </style>
+</head>
+
+<body>
+    <div class="skeleton-card">
+        <div class="skeleton-avatar"></div>
+        <div class="skeleton-right">
+            <div class="skeleton-text-group">
+                <div class="line1"></div>
+                <div class="line2"></div>
+            </div>
+            <div class="skeleton-button"></div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

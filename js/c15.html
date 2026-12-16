@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>c15</title>
+</head>
+<body>
+    <h1>container</h1>
+    <div class="hang">
+        <input type="text" placeholder="请输入" class="input">
+        <button class="search">search</button>
+        <div class="zi">ejwfcvkewfhvneijkrgpeowirgjveoghnrekojgvjigjior
+                thntbgogirjnhrotjjgihoiprtjnbivjhiofjgi rthjhj5jth8jhnhijoiortjhgkhjbkljjnbbnjtiorjghoitnhoijoijyt90yhiiothtijhiojhoitrjhthj</div>
+                
+    </div>
+    <script>
+        const input = document.querySelector('.input')
+        const search = document.querySelector('.search')
+        const container = document.querySelector('.container')
+        const zi = document.querySelector('.zi')
+        let originalText = zi.innerHTML
+        function textcolor(){
+            let r = Math.floor(Math.random()*256)
+            let g = Math.floor(Math.random()*256)
+            let b = Math.floor(Math.random()*256)
+            return`rgb(${r},${g},${b})`
+
+        }
+        function samevalue(){
+            let keyword = input.value
+            if(keyword === ''){
+                zi.innerHTML = originalText
+                return
+            }
+            const reg = new RegExp(keyword,'g')
+            const color = textcolor()
+            const newhtml = originalText.replace(reg,`<span style="background-color:${color} ;">${keyword}</span>`)
+            zi.innerHTML = newhtml
+
+
+
+        }
+        search.addEventListener('click',samevalue)
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信号灯练习</title>
+    <!-- <link rel="stylesheet" href=""> -->
+    <style>
+        .traffic-light {
+            background-color: #222;
+            width: 100px;
+            padding: 15px;
+            border-radius: 12px;
+
+        }
+
+        .light {
+            margin: 10px auto;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: trafficCycle 8s infinite;
+
+        }
+
+        .lightred {
+            background: red;
+            animation-delay: 0s;
+
+        }
+
+        .lightorange {
+            background: orange;
+            animation-delay: 3s;
+        }
+
+        .lightgreen {
+            background: lime;
+            animation-delay: 4s;
+        }
+
+        @keyframes trafficCycle {
+            0% {
+                opacity: 1;
+            }
+
+            37.5% {
+                opacity: 1;
+            }
+
+            37.51% {
+                opacity: 0.2
+            }
+
+            100% {
+                opacity: 0.2;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="traffic-light">
+        <div class="light lightred"></div>
+        <div class="light lightorange"></div>
+        <div class="light lightgreen"></div>
+
+
+    </div>
+
+</body>
+
+</html>

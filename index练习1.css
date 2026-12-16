@@ -1,0 +1,123 @@
+.wrapper{
+    margin: 0 auto;
+    width: 1200px;
+}
+body{
+    background-color: #fff;
+    height: 100px;
+}
+.header .wrapper{
+    margin-top: 29px;
+    display: flex;
+}
+.logo a{
+    display: block;
+    width: 195px;
+    height: 41px;
+    background-image: url("https://www.itheima.com/images/logo.png");
+    font-size: 0;
+}
+.nav{
+    margin-left: 102px;
+}
+.nav ul{
+    display: flex;
+}
+.nav li{
+    margin-right: 
+}
+.nav li a{
+    display: block;
+    padding:6px 8px ;
+    line-height: 27px;
+    font-size: 19px;
+
+}
+.nav li .active,
+.nav li a:hover{
+    border-bottom: 2px solid #00a4ff;;
+}
+.search{
+    margin-left: 64px;
+    padding-left: 19px;
+    padding-right: 12px;
+    width: 412px;
+    height: 40px;
+    background-color: #f3f5f7;
+    border-radius: 20px;
+}
+.search input{
+    flex: 1;
+    border: 0;
+    background-color: transparent;
+    /* 去掉表单控件的焦点框 */
+    outline: none;
+}.search input::placeholder{
+    font-size: 14px;
+    color: #999;
+}
+/* 父级是flex属性，子集为弹性盒子 */
+.search a{
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    background-image: url();
+}
+.user{
+    margin-top: 4px;
+    margin-left: 32px;
+}
+.user img{
+    margin-right: 7px;
+    /* vertical-align为行内块和行内垂直方向对齐 */
+    vertical-align: middle;
+}
+
+.user span{
+    font-size: 16px;
+    color: #666;
+}
+.banner{
+    height: 420px;
+    background-color: blue;
+}
+.banner wrapper{
+    height: 420px;
+    background-image: url();
+}
+/* 侧导航 */
+.banner .left{
+    padding:3px 20px;
+    width: 191px;
+    height: 420px;
+    background-color: rgb(0,0,0,0.42);
+}
+.banner .left a{
+    /* 块级：宽度是父级的100% */
+    display: block;
+    height: 46px;
+    font-size: 16px;
+    color: #fff;
+    background: url() no-repeat right center;
+}
+.remmend{
+    margin-top: 11px;
+    padding: 0 20px;
+    height: 60px;
+    background-color: #fff;
+    box-shadow: 0 1px 2px 0 rgb(211,211,211,0.5);
+    line-height: 60px;
+}
+.recommend ul{
+    /* 把修改样式挤到最有右边 */
+    flex: 1;
+
+}
+.recommend ul li a{
+    padding: 0 24px;
+    border-right: 1px solid#e0e0e0;
+    font-size: 18px;
+}
+.recommend ul li:last-child a{
+    border-right: 0;
+}

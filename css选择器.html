@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>css选择器练习</title>
+    <style>
+        h2{color: blue;}
+        h3全部{background-color:blue ;}
+        .hightlight{background-color:yellow;}
+        header{font-size: 30px;}
+        /*通用选择器*/
+        #{font-family: 'kaiti';font-weight: bolder;}
+        .father > .son{color: brown;}
+        /*后代选择器*/
+        .father p{color: blue;}
+        h3 + p{color: aqua;}
+        #wuhu:hover{background-color: black;color: yellow;}
+        /*选择第一个子元素:first-child选择第n个元素nth-child链接状态active ::伪元素选择器*/
+        a:link{
+          color: red;
+        }
+    </style>
+</head>
+<body>
+  <h1>元素选择及示例</h1>  
+  <h2>元素选择器</h2>
+  <h3 class="hightlight">类选择器</h3>
+  <h3>另一个类选择器</h3>
+  <h4 id="header">艾迪选择器</h4>
+  <div class="father">
+    <p class="son">子元素选择器</p>
+    <div>
+        <p class="grandson">后代选择器</p>
+    </div>
+  </div>
+  <p>p标签</p>
+  <h3>兄弟相邻选择器</h3>
+  <p>另一个p标签</p>
+  <h3 id="wuhu">伪类选择器</h3>
+  <!-- 伪类-超链接:link访问前   :visited访问后  :hover鼠标悬停   :active点击时 超链接四个伪类选择器-->
+   <a href="#">a超链接</a>
+</body>
+</html>

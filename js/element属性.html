@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>element</title>
+
+    <style>
+        /* .box {
+            width: 200px;
+            height: 200px;
+            border: 1px solid #000;
+            padding: 10px;
+            margin: 20px;
+            background: aqua;
+            opacity: 1;
+        } */
+        /* .touming {
+            width: 200px;
+            height: 200px;
+            
+            background: blue;
+            opacity: 1;
+        } */
+
+
+        h3{
+            height: 300px;
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <button id="btn3">点击之前</button>
+    <!-- <button id="anniu">按钮</button>
+    <button id="btn2">双击</button> -->
+    <!-- <div class="box" id="box"></div> -->
+    <!-- <div class="touming" id="touming"></div> -->
+    <!-- 滚动条节点 -->
+    <!-- <h3>哈哈</h3>
+    <h3>哈哈</h3>
+    <h3>哈哈</h3>
+    <h3>哈哈</h3>
+    <h3>哈哈</h3> -->
+    <script>
+        // event事件
+        var btn3 = document.getElementById("btn3")
+        // event事件对象其实就是参数 
+        btn3.onclick = function(event){
+            console.log(event.target)
+            event.target.innerHTML = "点击之后"
+            console.log(event.type)//click 
+        }
+
+        // html事件
+        // function clickHandle(){
+        //     console.log("点击了按钮")
+        // }
+        // // dom点击事件
+        // var anniu = document.getElementById("anniu")
+        // anniu.onclick = function(){
+        //     console.log("点击了")
+        // }
+        // // dom2级 不会被覆盖
+        // var anniu = document.getElementById("anniu")
+        // anniu.addEventListener("click",function(){
+        //     console.log("点击了2")
+        // })
+        // // 双击
+        // btn2.ondblclick = function(){
+        //     console.log("双击事件")
+        // }
+
+
+
+
+
+
+
+        // 需要id属性
+        // var box = document.getElementById("box")
+        // console.log(box.clientWidth)
+        // console.log(box.clientHeight)
+        // 获取视口高度(网页高度)
+        // console.log(document.documentElement.clientHeight);//(屏幕高度)
+        // console.log(document.body.clientHeight);//(页面高度)
+
+
+        //透明
+        
+        // var div = document.getElementById("touming");
+        // var opacity = 1 //0
+        // var fader = setInterval(function () {
+        //     opacity -= 0.05//+0.05
+        //     if (opacity > 0) {
+        //         div.style.opacity = opacity
+        //     } else {
+        //         clearInterval(fader);
+
+        //     }
+        // }, 30)
+        
+
+        //滚动条
+        // window.onscroll = debounce(scrollHandle,200)
+        // function scrollHandle(){
+        //     // console.log("页面滚动了")
+        //      var scrollTop =  document.documentElement.scrollTop
+        //     console.log(scrollTop)
+        // }
+        // function debounce(fn,delay){
+        //     var timer = null;
+        //     return function(){
+        //         if(timer){
+        //             clearTimeout(timer)
+        //         }
+        //         timer = setTimeout(fn,delay)
+        //     }
+        // }
+        //节流
+        function throttle(fn,delay){
+            var valid = true;
+            return function(){
+                if(!valid){
+                    return false;
+                }
+                setTimeout(function(){
+                    fn();
+                    valid = true;
+                },delay)
+            }
+        }
+
+        window.onscroll = throttle(scrollHandle,2000)
+        function scrollHandle(){
+            
+             var scrollTop =  document.documentElement.scrollTop
+            console.log(scrollTop)
+        }
+
+
+
+    </script>
+
+
+
+</body>
+
+</html>

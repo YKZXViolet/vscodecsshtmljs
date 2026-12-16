@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Escape from Dungeon ModuleA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#222;color:#fff;font-family:Arial;padding:12px;}
+.page{display:none;}
+.page.active{display:block;}
+.split-screen{display:flex;gap:14px;}
+.game-panel{flex:1;position:relative;}
+canvas{width:100%;height:420px;background:#121212;border:2px solid #555;}
+.name-mask{position:absolute;inset:0;background:rgba(0,0,0,0.88);z-index:10;display:flex;align-items:center;justify-content:center;}
+.mask-inner{display:flex;flex-direction:column;gap:10px;}
+.wait-tip{color:#ffdd44;font-weight:bold;}
+button{padding:7px 14px;cursor:pointer;font-size:14px;}
+input,select{padding:5px;font-size:14px;}
+</style>
+</head>
+<body>
+<!-- ========== 开始界面 Start Interface ========== -->
+<div id="page-start" class="page active">
+    <h1>Escape from Dungeon</h1>
+    <div style="margin:16px 0;display:flex;gap:10px;">
+        <button id="btn-together">Together Mode</button>
+        <button id="btn-contest">Contest Mode</button>
+    </div>
+</div>
+
+<!-- ========== 游戏界面 Game Interface ModuleA ========== -->
+<div id="page-game" class="page">
+    <div>
+        <span>Current Mode: <span id="ui-mode"></span></span>
+        <span id="ui-total-score" style="margin-left:20px;">Total Score: 0</span>
+    </div>
+    <div class="split-screen">
+        <!-- P1游戏区域 -->
+        <div class="game-panel">
+            <div>P1｜Name:<span id="p1-name"></span>｜Score:<span id="p1-score"></span></div>
+            <canvas id="cv-p1"></canvas>
+            <div class="name-mask" id="mask-p1">
+                <div class="mask-inner">
+                    <div class="wait-tip" id="tip-p1"></div>
+                    <div>Name:<input id="inp-p1-name" placeholder="input player name"></div>
+                    <div>Character:
+                        <select id="sel-p1-char">
+                            <option value="A">CharA</option>
+                            <option value="B">CharB</option>
+                            <option value="C">CharC</option>
+                        </select>
+                    </div>
+                    <button id="btn-p1-confirm">Confirm</button>
+                </div>
+            </div>
+        </div>
+        <!-- P2游戏区域 -->
+        <div class="game-panel">
+            <div>P2｜Name:<span id="p2-name"></span>｜Score:<span id="p2-score"></span></div>
+            <canvas id="cv-p2"></canvas>
+            <div class="name-mask" id="mask-p2">
+                <div class="mask-inner">
+                    <div class="wait-tip" id="tip-p2"></div>
+                    <div>Name:<input id="inp-p2-name" placeholder="input player name"></div>
+                    <div>Character:
+                        <select id="sel-p2-char">
+                            <option value="A">CharA</option>
+                            <option value="B">CharB</option>
+                            <option value="C">CharC</option>
+                        </select>
+                    </div>
+                    <button id="btn-p2-confirm">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 结算界面 Result Interface ========== -->
+<div id="page-result" class="page">
+    <h2>Game Result</h2>
+    <div id="result-text" style="margin:15px 0;"></div>
+    <div style="display:flex;gap:10px;">
+        <button id="btn-home">Home</button>
+        <button id="btn-restart">Restart</button>
+    </div>
+</div>
+
+<script>
+// ===================== ModuleA 常量配置 =====================
+const CELL_SIZE = 40;
+const GRAVITY = 0.34;
+const JUMP_POWER = -7;
+const MOVE_SPEED = 2.5;
+
+// DOM快捷获取
+const $ = sel => document.querySelector(sel);
+const dom = {
+    pages: {
+        start: $("#page-start"),
+        game: $("#page-game"),
+        result: $("#page-result")
+    },
+    cv: {p1:$("#cv-p1"), p2:$("#cv-p2")},
+    ctx: {p1:null, p2:null},
+    mask: {p1:$("#mask-p1"), p2:$("#mask-p2")},
+    tip: {p1:$("#tip-p1"), p2:$("#tip-p2")},
+    inp: {p1Name:$("#inp-p1-name"), p2Name:$("#inp-p2-name")},
+    sel: {p1Char:$("#sel-p1-char"), p2Char:$("#sel-p2-char")},
+    btn: {
+        together:$("#btn-together"), contest:$("#btn-contest"),
+        p1Confirm:$("#btn-p1-confirm"), p2Confirm:$("#btn-p2-confirm"),
+        home:$("#btn-home"), restart:$("#btn-restart")
+    },
+    ui:{
+        mode:$("#ui-mode"), totalScore:$("#ui-total-score"),
+        p1Name:$("#p1-name"), p2Name:$("#p2-name"),
+        p1Score:$("#p1-score"), p2Score:$("#p2-score"),
+        resultText:$("#result-text")
+    }
+};
+
+// ===================== 全局游戏状态 ModuleA =====================
+const gameState = {
+    gameMode: null, // together / contest
+    mapData: null,
+    player1: null,
+    player2: null,
+    p1Confirmed: false,
+    p2Confirmed: false,
+    gameStarted: false,
+    keyPressed: new Set()
+};
+
+// ===================== Player玩家类 ModuleA =====================
+class Player{
+    constructor(){
+        this.name = "";
+        this.character = "";
+        this.px = 0; //像素X
+        this.py = 0; //像素Y
+        this.vy = 0; //Y速度
+        this.isClimbing = false; //是否梯子攀爬状态
+        this.isJump = false;
+        this.isOnGround = false;
+        this.score = 0;
+        this.reachExit = false;
+    }
+    // 设置出生点，寻找is_start格子
+    spawn(map){
+        for(let y=0;y<map.length;y++){
+            for(let x=0;x<map[y].length;x++){
+                const cell = map[y][x];
+                if(cell.is_start){
+                    this.px = x * CELL_SIZE;
+                    this.py = y * CELL_SIZE;
+                    this.vy = 0;
+                    return;
+                }
+            }
+        }
+    }
+}
+
+// ===================== 样例地图数据，严格匹配PDF地图JSON结构 ModuleA =====================
+const DEMO_MAP = [
+    [
+        {"is_block":false,"is_ladder":false,"is_end":false,"is_start":true,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":false,"move_platform":[[2,1]]},
+        {"is_block":false,"is_ladder":true,"is_end":false,"is_start":false,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":false,"move_platform":[]},
+        {"is_block":true,"is_ladder":false,"is_end":false,"is_start":false,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":false,"move_platform":[]},
+        {"is_block":false,"is_ladder":false,"is_end":true,"is_start":false,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":false,"move_platform":[]}
+    ],
+    [
+        {"is_block":true,"is_ladder":false,"is_end":false,"is_start":false,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":true,"move_platform":[]},
+        {"is_block":false,"is_ladder":true,"is_end":false,"is_start":false,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":false,"move_platform":[]},
+        {"is_block":true,"is_ladder":false,"is_end":false,"is_start":false,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":false,"move_platform":[]},
+        {"is_block":true,"is_ladder":false,"is_end":false,"is_start":false,"is_freeze":false,"is_speed":false,"is_coin":false,"is_weightless":false,"is_trap":false,"move_platform":[]}
+    ]
+];
+
+// ===================== 页面切换工具 =====================
+function switchPage(pageName){
+    Object.values(dom.pages).forEach(p=>p.classList.remove("active"));
+    dom.pages[pageName].classList.add("active");
+}
+
+// ===================== 初始化一局游戏 ModuleA =====================
+function startGame(mode){
+    gameState.gameMode = mode;
+    gameState.mapData = JSON.parse(JSON.stringify(DEMO_MAP));
+    gameState.player1 = new Player();
+    gameState.player2 = new Player();
+    gameState.p1Confirmed = false;
+    gameState.p2Confirmed = false;
+    gameState.gameStarted = false;
+
+    // 重置遮罩、输入框
+    dom.mask.p1.style.display = "flex";
+    dom.mask.p2.style.display = "flex";
+    dom.tip.p1.innerText = "";
+    dom.tip.p2.innerText = "";
+    dom.inp.p1Name.value = "";
+    dom.inp.p2Name.value = "";
+    dom.sel.p1Char.selectedIndex = 0;
+    dom.sel.p2Char.selectedIndex = 1;
+
+    dom.ui.mode.innerText = mode;
+    dom.ui.totalScore.style.display = mode === "together" ? "inline" : "none";
+    switchPage("game");
+}
+
+// ===================== 确认玩家名字与角色 遮罩逻辑 ModuleA核心 =====================
+function playerConfirm(playerNo){
+    const p = playerNo===1 ? gameState.player1 : gameState.player2;
+    const inpName = playerNo===1 ? dom.inp.p1Name : dom.inp.p2Name;
+    const selChar = playerNo===1 ? dom.sel.p1Char : dom.sel.p2Char;
+    const name = inpName.value.trim();
+
+    // 名字不能为空校验
+    if(!name){
+        alert("Please input your name");
+        inpName.value = "";
+        return;
+    }
+    p.name = name;
+    p.character = selChar.value;
+
+    // 两个玩家不能选择同一个角色 PDF要求
+    if(gameState.player1.character === gameState.player2.character
+        && gameState.player1.name && gameState.player2.name){
+        alert("Two players cannot select same character!");
+        if(playerNo===1) gameState.p1Confirmed = false;
+        else gameState.p2Confirmed = false;
+        return;
+    }
+
+    if(playerNo ===1) gameState.p1Confirmed = true;
+    else gameState.p2Confirmed = true;
+
+    // 等待提示文字
+    if(gameState.p1Confirmed && !gameState.p2Confirmed){
+        dom.tip.p1.innerText = "Waiting for all players to confirm their names";
+    }
+    if(gameState.p2Confirmed && !gameState.p1Confirmed){
+        dom.tip.p2.innerText = "Waiting for all players to confirm their names";
+    }
+
+    // 全部确认完毕，关闭遮罩，生成角色，游戏正式开始
+    if(gameState.p1Confirmed && gameState.p2Confirmed){
+        dom.mask.p1.style.display = "none";
+        dom.mask.p2.style.display = "none";
+        gameState.gameStarted = true;
+        gameState.player1.spawn(gameState.mapData);
+        gameState.player2.spawn(gameState.mapData);
+    }
+}
+
+// ===================== 根据像素坐标获取地图格子 =====================
+function getCellByPixel(px, py){
+    const x = Math.floor(px / CELL_SIZE);
+    const y = Math.floor(py / CELL_SIZE);
+    const map = gameState.mapData;
+    if(y<0 || y>=map.length || x<0 || x>=map[0].length) return null;
+    return map[y][x];
+}
+
+// ===================== 更新单个玩家逻辑：移动、梯子、跳跃、陷阱 ModuleA =====================
+function updatePlayer(player, keyBind){
+    if(!gameState.gameStarted) return;
+    const map = gameState.mapData;
+
+    // 水平移动
+    if(gameState.keyPressed.has(keyBind.left)) player.px -= MOVE_SPEED;
+    if(gameState.keyPressed.has(keyBind.right)) player.px += MOVE_SPEED;
+
+    // 角色左右边界阻挡，不能走出地图 PDF要求
+    const mapMaxPxX = map[0].length * CELL_SIZE - CELL_SIZE;
+    player.px = Math.max(0, Math.min(player.px, mapMaxPxX));
+
+    const currentCell = getCellByPixel(player.px, player.py);
+
+    // ========== 梯子逻辑【ModuleA重点】踩梯子，并且按下攀爬键，才进入攀爬；路过梯子不按键不会爬 ==========
+    if(currentCell && currentCell.is_ladder){
+        if(gameState.keyPressed.has(keyBind.climbUp)){
+            player.isClimbing = true;
+            player.vy = 0;
+            player.py -= MOVE_SPEED;
+        }else if(gameState.keyPressed.has(keyBind.climbDown)){
+            player.isClimbing = true;
+            player.vy = 0;
+            player.py += MOVE_SPEED;
+        }else{
+            // 踩梯子但是没有按攀爬键，不进入攀爬状态
+            player.isClimbing = false;
+        }
+    }else{
+        player.isClimbing = false;
+    }
+
+    // 攀爬状态按下跳跃键，取消攀爬状态 PDF明确需求
+    if(player.isClimbing && gameState.keyPressed.has(keyBind.jump)){
+        player.isClimbing = false;
+        player.isJump = true;
+        player.vy = JUMP_POWER;
+    }
+
+    // 重力逻辑，不在攀爬状态才启用重力
+    if(!player.isClimbing){
+        player.vy += GRAVITY;
+        player.py += player.vy;
+    }
+
+    // 地面判定，仅地面允许起跳，禁止二段跳
+    const cellUnder = getCellByPixel(player.px, player.py + 4);
+    player.isOnGround = cellUnder && cellUnder.is_block;
+    if(player.isOnGround){
+        player.isJump = false;
+        player.vy = 0;
+    }
+    if(!player.isClimbing && gameState.keyPressed.has(keyBind.jump) && player.isOnGround && !player.isJump){
+        player.isJump = true;
+        player.vy = JUMP_POWER;
+    }
+
+    // Trap陷阱：触碰强制返回出生点 ModuleA
+    const cellNow = getCellByPixel(player.px, player.py);
+    if(cellNow && cellNow.is_trap){
+        player.spawn(map);
+        player.vy = 0;
+    }
+
+    // Exit出口判定
+    if(cellNow && cellNow.is_end){
+        player.reachExit = true;
+    }
+}
+
+// ===================== 视口计算 ModuleA：左、右、向下限制地图边界；向上不限制 =====================
+function computeViewport(player, canvasW, canvasH){
+    let targetOx = player.px - canvasW / 2;
+    let targetOy = player.py - canvasH / 2;
+    const mapPixelW = gameState.mapData[0].length * CELL_SIZE;
+    const mapPixelH = gameState.mapData.length * CELL_SIZE;
+    // X左右边界约束
+    targetOx = Math.max(0, Math.min(targetOx, mapPixelW - canvasW));
+    // Y向下边界约束，向上不限制
+    targetOy = Math.min(targetOy, mapPixelH - canvasH);
+    return {ox:targetOx, oy:targetOy};
+}
+
+// ===================== 渲染单张画布 ModuleA =====================
+function renderCanvas(ctx, canvas, ownerPlayer){
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    if(!gameState.mapData) return;
+    const vp = computeViewport(ownerPlayer, canvas.width, canvas.height);
+    const map = gameState.mapData;
+
+    // 渲染地图全部格子
+    for(let y=0;y<map.length;y++){
+        for(let x=0;x<map[y].length;x++){
+            const cell = map[y][x];
+            const drawX = x * CELL_SIZE - vp.ox;
+            const drawY = y * CELL_SIZE - vp.oy;
+            // 画布外跳过渲染
+            if(drawX < -CELL_SIZE || drawX > canvas.width) continue;
+            if(drawY < -CELL_SIZE || drawY > canvas.height) continue;
+
+            // ModuleA：MovingPlatform只渲染，不运行逻辑；freeze weightless只渲染
+            if(cell.is_block) ctx.fillStyle="#348abd";
+            else if(cell.is_ladder) ctx.fillStyle="#2ecc71";
+            else if(cell.is_start) ctx.fillStyle="#9b59b6";
+            else if(cell.is_end) ctx.fillStyle="#f1c40f";
+            else if(cell.is_trap) ctx.fillStyle="#e74c3c";
+            else if(cell.move_platform.length>0) ctx.fillStyle="#8844bb";
+            else ctx.fillStyle="#333333";
+            ctx.fillRect(drawX, drawY, CELL_SIZE-1, CELL_SIZE-1);
+        }
+    }
+
+    // 绘制两个玩家
+    const players = [gameState.player1, gameState.player2];
+    players.forEach(p=>{
+        const dx = p.px - vp.ox;
+        const dy = p.py - vp.oy;
+        ctx.fillStyle = p === gameState.player1 ? "#ff5555" : "#5588ff";
+        ctx.fillRect(dx, dy, CELL_SIZE*0.75, CELL_SIZE*0.75);
+        // PDF需求：当前分屏所属玩家绘制白色轮廓描边
+        if(p === ownerPlayer){
+            ctx.lineWidth = 3;
+            ctx.strokeStyle="#ffffff";
+            ctx.strokeRect(dx, dy, CELL_SIZE*0.75, CELL_SIZE*0.75);
+        }
+    })
+}
+
+// ===================== 判断游戏结束条件 ModuleA严格区分两种模式 =====================
+function checkGameFinish(){
+    const p1 = gameState.player1;
+    const p2 = gameState.player2;
+    let gameOver = false;
+    if(gameState.gameMode === "together"){
+        // Together模式：必须两个玩家都抵达出口，游戏结束
+        if(p1.reachExit && p2.reachExit){
+            gameOver = true;
+        }
+    }else{
+        // Contest模式：第一个到达出口直接结束游戏
+        if(p1.reachExit || p2.reachExit){
+            gameOver = true;
+        }
+    }
+    if(gameOver){
+        showResultPage();
+    }
+}
+
+// ===================== 结算页面渲染 ModuleA =====================
+function showResultPage(){
+    switchPage("result");
+    const p1 = gameState.player1;
+    const p2 = gameState.player2;
+    let html = "";
+    if(gameState.gameMode === "together"){
+        html += `<h3>Together Mode Result</h3>
+        <p>P1: ${p1.name} | Char:${p1.character}</p>
+        <p>P2: ${p2.name} | Char:${p2.character}</p>
+        <p>Total Score: ${p1.score + p2.score}</p>`;
+    }else{
+        html += `<h3>Contest Mode Result</h3>
+        <p>P1:${p1.name} Char:${p1.character} Score:${p1.score}</p>
+        <p>P2:${p2.name} Char:${p2.character} Score:${p2.score}</p>`;
+    }
+    dom.ui.resultText.innerHTML = html;
+}
+
+// ===================== 更新UI文字信息 =====================
+function refreshUI(){
+    const p1 = gameState.player1;
+    const p2 = gameState.player2;
+    dom.ui.p1Name.innerText = p1.name;
+    dom.ui.p2Name.innerText = p2.name;
+    dom.ui.p1Score.innerText = p1.score;
+    dom.ui.p2Score.innerText = p2.score;
+    dom.ui.totalScore.innerText = "Total Score: "+ (p1.score+p2.score);
+}
+
+// ===================== ModuleA按键绑定定义 =====================
+const keyConfig = {
+    p1:{left:"KeyA", right:"KeyD", climbUp:"KeyW", climbDown:"KeyS", jump:"Space"},
+    p2:{left:"ArrowLeft", right:"ArrowRight", climbUp:"ArrowUp", climbDown:"ArrowDown", jump:"Enter"}
+};
+
+// ===================== 游戏主循环 =====================
+function gameLoop(){
+    requestAnimationFrame(gameLoop);
+    if(gameState.gameStarted){
+        updatePlayer(gameState.player1, keyConfig.p1);
+        updatePlayer(gameState.player2, keyConfig.p2);
+        checkGameFinish();
+        refreshUI();
+        renderCanvas(dom.ctx.p1, dom.cv.p1, gameState.player1);
+        renderCanvas(dom.ctx.p2, dom.cv.p2, gameState.player2);
+    }
+}
+
+// ===================== 事件绑定 =====================
+function bindEvents(){
+    // 键盘监听
+    document.addEventListener("keydown", e=>gameState.keyPressed.add(e.code));
+    document.addEventListener("keyup", e=>gameState.keyPressed.delete(e.code));
+
+    // 首页按钮
+    dom.btn.together.onclick = ()=>startGame("together");
+    dom.btn.contest.onclick = ()=>startGame("contest");
+
+    // 确认按钮
+    dom.btn.p1Confirm.onclick = ()=>playerConfirm(1);
+    dom.btn.p2Confirm.onclick = ()=>playerConfirm(2);
+
+    // 结算页面按钮
+    dom.btn.home.onclick = ()=>switchPage("start");
+    dom.btn.restart.onclick = ()=>{
+        // Restart：复用玩家名字角色，不需要重新输入 ModuleA PDF需求
+        const saveP1Name = gameState.player1.name;
+        const saveP1Char = gameState.player1.character;
+        const saveP2Name = gameState.player2.name;
+        const saveP2Char = gameState.player2.character;
+        startGame(gameState.gameMode);
+        gameState.player1.name = saveP1Name;
+        gameState.player1.character = saveP1Char;
+        gameState.player2.name = saveP2Name;
+        gameState.player2.character = saveP2Char;
+        gameState.p1Confirmed = true;
+        gameState.p2Confirmed = true;
+        gameState.gameStarted = true;
+        dom.mask.p1.style.display = "none";
+        dom.mask.p2.style.display = "none";
+        gameState.player1.spawn(gameState.mapData);
+        gameState.player2.spawn(gameState.mapData);
+    }
+}
+
+// ===================== 程序入口初始化 =====================
+function init(){
+    dom.ctx.p1 = dom.cv.p1.getContext("2d");
+    dom.ctx.p2 = dom.cv.p2.getContext("2d");
+    bindEvents();
+    switchPage("start");
+    gameLoop();
+}
+init();
+</script>
+</body>
+</html>

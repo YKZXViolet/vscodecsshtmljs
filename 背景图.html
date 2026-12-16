@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>背景图练习</title>
+    <style>
+        div{
+            width: 400px;
+            height: 400px;
+            background: pink url(https://www.itheima.com/images/logo.png) no-repeat right bottom/cover fixed;
+            /* background-color: aqua; */
+            /* background-image: url(https://www.itheima.com/images/logo.png); */
+            /* background-repeat: no-repeat; */
+            /* repeat-x水平;repeat-y垂直 */
+            /* 左上角 */
+            /* background-position: 0 0; */
+            /* background-position: left top; */
+            /* background-position: right bottom; */
+            /* background-position: 50px 50px;水平方向正数向右移动负数相反，
+                                                    垂直方向正数向下负数向上 */
+            /* background-size: contain;   */
+            /* 可能导致盒子有留白                                       */
+            /* background-size: cover; */
+            /* 可能导致图片显示不全 */
+            /* background-size: 100%;高度与盒子一致，宽度等比缩放 */
+            /* 全是等比缩放 */
+            /*background-attachment: fixed;/*固定*/
+            /* border: 1px solid #000; */
+            /* border: 1px dashed #000; */
+            border: 1px dotted #000;
+            /* box-sizing: border-box;规定盒子尺寸为宽高不受内间距padding影响，外间距margin */
+            /* 居中效果 */
+            margin: 0 auto;
+
+
+
+
+
+        }
+        li:nth-child(2n) {
+                background-color: blue;
+            }
+            li::after {
+                content: "lalalalalalala";
+                background-color: aqua;
+            }
+            li::before {
+                content: "lalala";
+                background-color: red;
+            }
+    </style>
+</head>
+<body>
+    <div>
+        div标签
+    </div>
+    <ul>
+        <li>li 1</li>
+        <li>li 2</li>
+        <li>3</li>
+        <li>4</li>
+        <li>5</li>
+        <li>6</li>
+        <li>7</li>
+        <li>8</li>
+    </ul>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        canvas{
+            background-color: #fff;
+            border: 1px solid #000;
+        }
+        
+        .active{
+            background: #0066ff;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <input type="color" class="color">
+        <input type="range" class="range" min="1" max="500" value="5" step="0.1">
+        <label for="range" class="size">5</label>
+
+        <button class="brushbtn">Brush</button>
+        <button class="rubberbtn">Rubber</button>
+       
+        <input type="file">
+
+    </div>
+     <canvas class="canvas" width="800" height="800"></canvas>
+
+    <script>
+        const canvas = document.querySelector('.canvas')
+        const ctx = canvas.getContext('2d')
+        const brushbtn = document.querySelector('.brushbtn')
+        const rubberbtn = document.querySelector('.rubberbtn')
+        const range = document.querySelector('.range')
+        const size = document.querySelector('.size')
+        const color = document.querySelector('.color')
+        let tool = 'brush'
+        let lastX,lastY
+        let lineWidth = 5
+        let isdrawing = false
+        // size.textContent = range.value
+        range.addEventListener('input',function(){
+            lineWidth = range.value
+            // size.textContent = range.value
+        })
+        brushbtn.addEventListener('click',function(){
+            tool = 'brush'
+            brushbtn.classList.add('active')
+            rubberbtn.classList.remove('active')
+
+        })
+        rubberbtn.addEventListener('click',function(){
+            tool = 'rubber'
+            rubberbtn.classList.add('active')
+            brushbtn.classList.remove('active')
+
+        })
+        canvas.addEventListener('mousedown',function(e){
+            isdrawing = true
+            const chizi = canvas.getBoundingClientRect()
+            lastX = e.clientX-chizi.left
+            lastY = e.clientY-chizi.top
+
+
+        })
+        function draw(e){
+            if(isdrawing === false)
+            return
+            const chizi = canvas.getBoundingClientRect()
+            const x = e.clientX-chizi.left
+            const y = e.clientY-chizi.top
+            ctx.beginPath()
+            ctx.moveTo(lastX,lastY)
+            ctx.lineTo(x,y)
+            ctx.lineWidth = lineWidth
+            ctx.lineCap = 'round'
+            if(tool === 'brush'){
+                ctx.strokeStyle = color.value
+                ctx.stroke()
+
+            }else{
+                ctx.globalCompositeOperation = 'destination-out'
+                ctx.stroke()
+                ctx.globalCompositeOperation = 'source-over'
+
+            }
+            [lastX,lastY] = [x,y]
+
+        }
+        canvas.addEventListener('mouseup',function(){
+            isdrawing = false
+        })
+        canvas.addEventListener('mouseleave',function(){
+            isdrawing = false
+        })
+        canvas.addEventListener('mousemove',draw)
+
+    </script>
+    
+
+   
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浮动练习</title>
+    <style>
+        .father {background-color: brown;/*height: 150px*/;border: 5px solid yellow; /*overflow: hidden*/;}
+        /*清除父本属性*/
+        .father::after {content: "";display: table;clear: both;}
+        .left-son {width: 50px;height: 50px;background-color: blue;float: left;}
+        .reight-son {width: 50px;height: 50px;background-color: blueviolet;float: right;}
+    </style>
+
+</head>
+<body>
+    <div class="father">
+        <div class="left-son">左浮动</div>
+        <div class="right-son">右浮动</div>
+    </div>
+    <p>一个标签</p>
+</body>
+</html>

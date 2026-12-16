@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>c01</title>
+    <style>
+        .father {
+            margin: 20px auto;
+            width: 200px;
+            height: 450px;
+            padding: 15px 0;
+
+            border-radius: 12px;
+            background-color: black;
+
+
+
+        }
+
+        .son1,
+        .son2,
+        .son3 {
+            margin: 15px auto;
+            
+            
+            width: 140px;
+            height: 130px;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: light 8s infinite
+        }
+
+        .son3 {
+
+            background-color: red;
+            animation-delay: 0s;
+
+
+
+
+        }
+
+        .son2 {
+
+            background-color: orange;
+            animation-delay: 3s;
+
+
+        }
+
+        .son1 {
+            margin-top: 15px;
+            background-color: green;
+            animation-delay: 4s;
+
+        }
+
+        @keyframes light {
+            0% {
+                opacity: 1;
+            }
+
+            ;
+
+            37.5% {
+                opacity: 1;
+            }
+
+            37.51% {
+                opacity: 0.2;
+            }
+
+            100% {
+                opacity: 0.2;
+            }
+
+
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="father">
+        <div class="son1"></div>
+        <div class="son2"></div>
+        <div class="son3"></div>
+    </div>
+</body>
+
+</html>

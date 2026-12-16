@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>c12</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .container{
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+
+        }
+        #editor{
+            width: 50%;
+            height: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 1px solid #999;
+            /* resize: none; */
+            
+        }
+        #preview{
+            width: 50%;
+            height: 100%;
+            padding: 16px;
+            overflow-y: auto;
+            border: 1px solid #999;
+
+        }
+        #preview h1{
+            font-size: 2rem;
+            margin: 0.5rem 0;
+
+        }
+        #preview h2{
+            font-size: 1.6rem;
+            margin: 0.5rem 0;
+
+        }
+        #preview h3{
+            font-size: 1.3rem;
+            margin: 0.5rem 0;
+
+        }
+        #preview hr{
+            font-size: 1rem;
+            margin: 0.5rem 0;
+
+        }
+        #preview ul{
+            padding: 24px;
+            margin: 0.5rem 0;
+
+        }
+        #preview p{
+            
+            margin: 0.5rem 0;
+
+        }
+        #preview img{
+            max-width: 90%;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <textarea id="editor"></textarea>
+        <div id="preview"></div>
+
+
+    </div>
+    <script>
+        const editor = document.getElementById("editor")
+        const preview = document.getElementById("preview")
+        const parseMarkdown = (mdText) => {
+            let html = mdText
+            // 1. 段落换行：两个换行代表新段落，单个换行 <br>
+            html = html.replace(/\n\n/g, '</p><p>');
+            html = html.replace(/\n/g, '<br>');
+            html = '<p>' + html + '</p>';
+
+            // 2. 标题 # h1~h3
+            html = html.replace(/<p># (.*?)<\/p>/g, '<h1>$1</h1>');
+            html = html.replace(/<p>## (.*?)<\/p>/g, '<h2>$1</h2>');
+            html = html.replace(/<p>### (.*?)<\/p>/g, '<h3>$1</h3>');
+
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // 4. 分割线 ---
+            html = html.replace(/<p>---<\/p>/g, '<hr>');
+
+            // 5. 列表 - item
+            html = html.replace(/<p>- (.*?)<\/p>/g, '<li>$1</li>');
+            // 把连续li包进ul
+            html = html.replace(/(<li>.*?<\/li>)+/g, '<ul>$&</ul>');
+
+            // 6. 链接 [text](url)
+            html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+            // 7. 图片 ![alt](src)
+            html = html.replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1">');
+
+            return html;
+
+        }
+        function updatePreview(){
+            var mdContent = editor.value
+            preview.innerHTML = parseMarkdown(mdContent)
+            
+        }
+        editor.addEventListener('input',updatePreview)
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>练习</title>
+    <link rel="stylesheet" href="./css练习.css">
+    <style>
+        p {
+            /* 调整的是内容标签不变 */
+            text-indent: 2em;
+            /* text-align: center; */
+            height: 100px;
+            line-height:100px ;
+            background-color: skyblue
+            
+           
+        }
+        /* font-weight: 400;给字体去加粗font-weight: 700;给字体加粗 */
+        /* line-height: ;调节字体行间距 */
+        .red {
+            /* font必须有字号和字体 30px 楷体*/
+            font: italic 700 30px/2 楷体;
+            
+        }
+    a {
+        text-decoration: none;
+    }
+    span {
+        text-decoration:underline;
+    }
+    h2{
+        text-align: center;
+        /* color: rgb(0, 0, 255); */
+        color: rgba(0,0,0,0.3);
+
+    }
+        
+    </style>
+
+</head>
+<body>
+    这是一个下拉菜单:
+    <select>
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+        <option>5</option>
+        <option selected>6</option>
+        <!-- 默认选中 -->
+    </select>
+    <hr>
+    <!-- action为发送数据的地址 -->
+    <form action="">
+        用户名<input type="text">        <br>
+        密码<input type="password">
+        <button type="submit">提交</button>
+        <button type="reset">重置</button>
+    </form>
+    空&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;格
+    &lt;p&gt;
+    <p>p标签</p><div style="font-size: 30px; color: yellow;">div标签</div>
+    <p class="red">测试复合属性</p>
+    <a href="#">也是测试去下划线</a>
+    <span>测试下划线</span>      <br>
+    <h2>h标签</h2>
+
+</body>
+</html>

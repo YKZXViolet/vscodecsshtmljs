@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #canvas {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas" width="800" height="800"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas')
+        const ctx = canvas.getContext('2d')
+        const colorList = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple']
+        let balls = []
+        class Balls {
+            constructor(x, y) {
+                this.x = x
+                this.y = y
+                this.r = Math.random() * 8 + 3
+                this.color = colorList[Math.floor(Math.random()*colorList.length)]
+                this.vx = (Math.random() - 0.5) * 2
+                this.vy = (Math.random() - 0.5) * 2
+                this.alpha = 1
+            }
+            update() {
+                this.x += this.vx
+                this.y += this.vy
+                this.alpha -= 0.05
+                this.r *= 0.99
+            }
+            draw() {
+                ctx.save()
+                ctx.globalAlpha = this.alpha
+                ctx.beginPath()
+                ctx.arc(this.x, this.y, this.r,0, Math.PI * 2)
+                ctx.fillStyle = this.color
+                ctx.fill()
+                ctx.restore()
+            }
+
+
+        }
+
+        canvas.addEventListener('mousemove', function (e) {
+            const rect = canvas.getBoundingClientRect()
+            const mx = e.clientX - rect.left
+            const my = e.clientY - rect.top
+            balls.push(new Balls(mx, my))
+
+
+        })
+        function animate() {
+            ctx.fillStyle = 'rgba(225,225,225,0.08)'
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+            for (let i = balls.length - 1; i >= 0; i--) {
+                const b = balls[i]
+                b.update()
+                b.draw()
+                if (b.alpha <= 0) {
+                    balls.splice(i, 1)
+                }
+            }
+            requestAnimationFrame(animate)
+        }
+        animate()
+
+
+    </script>
+</body>
+
+</html>

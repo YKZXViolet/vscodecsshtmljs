@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计时器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .box2 {
+            position: relative;
+            display: flex;
+            width: 1000px;
+            flex-direction: column;
+            margin: 0 auto;
+            justify-content: center;
+            flex-direction: column;
+            background-color: pink;
+            align-items: center;
+            min-height: 100vh;
+
+
+        }
+
+        .box3 {
+            position: absolute;
+            text-align: center;
+            bottom: 400px;
+        }
+
+        h2 {
+            font-size: 35px;
+
+        }
+
+        .jishiqi {
+            font-size: 20px;
+            background-color: gray;
+            border-radius: 8px;
+        }
+
+        #shijian {
+            width: 160px;
+            height: 90px;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            font-size: 40px;
+
+        }
+
+        #start,
+        #reset {
+            cursor: pointer;
+            width: 50px;
+            height: 25px;
+            border: none;
+            color: white;
+
+        }
+
+        .anniu {
+            padding: 20px;
+        }
+
+        #start {
+            background-color: green;
+
+
+        }
+
+        #reset {
+            background-color: red;
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <div class="box2">
+            <div class="box3">
+                <h2>Timer</h2>
+                <div class="jishiqi" id="shijian">00:00:00</div>
+                <div class="anniu">
+                    <button id="start">Start</button>
+                    <button id="reset">Reset</button>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+    </div>
+
+    <script>
+        const timeDom = document.getElementById('shijian')
+        const startBtn = document.getElementById('start')
+        const resetBtn = document.getElementById('reset')
+        let second = 0
+        let time = null
+        let lei = false
+        function padZero(num) {
+            return num.toString().padStart(2, '0')
+
+        }
+        function updateTime() {
+            let min = Math.floor(second / 60000)
+            let sec = Math.floor((second % 60000) / 1000)
+            let ms = Math.floor((second % 1000) / 10)
+            timeDom.innerText = `${padZero(min)}:${padZero(sec)}:${padZero(ms)}`
+        }
+        startBtn.addEventListener('click', () => {
+            if (!lei) {
+                lei = true
+                startBtn.innerText = "pause"
+                time = setInterval(() => {
+                    second += 10
+                    updateTime()
+
+                }, 10)
+            } else {
+                lei = false
+                startBtn.innerText = "start"
+                clearInterval(time)
+            }
+        })
+        resetBtn.addEventListener('click', () => {
+            clearInterval(time)
+            lei = false
+            startBtn.innerText = "start"
+            second = 0
+            updateTime()
+        })
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>弹性盒子模型练习</title>
+    <style>
+        html {
+            font-size: 10px;
+        }
+
+        .container {
+            display: flex;
+            height: 40rem;
+            background-color: aqua;
+            flex-direction:
+                /*row-reverse*/
+                /*横向*/
+                column-reverse;
+            /*纵向*/
+            flex-wrap: wrap;
+            /* 分行 */
+            /* align-items: center;中心 */
+            justify-content: center;
+            /* 页面内容对齐方式 */
+            align-content: center;
+
+        }
+
+        .item {
+            width: 20rem;
+            font-size: 8rem;
+        }
+
+        .box {
+            display: flex;
+            /* 全部   弹性盒子在侧轴方向没有尺寸才能拉伸至容器满 */
+            /* align-items: stretch; */
+            align-items: center;
+            /* 从起点开始排列 */
+            /* align-items: flex-start; */
+            /* align-items: flex-end; */
+            border: 1px solid #000;
+            height: 200px;
+            background-color: yellow;
+            /* justify-content: center; */
+            /* justify-content: space-around; */
+            justify-content: space-between;
+            /* justify-content: flex-start; */
+            /* justify-content: flex-end; */
+            /* 从主轴垂直方向，上到下拉伸 默认row 水平方向 左到右*/
+            /* flex-direction: column; */
+            /* 右到左 */
+            /* flex-direction: row-reverse; */
+            /* flex-direction: column-reverse; */
+            /* 盒子换行 */
+            flex-wrap: wrap;
+            /* 行对齐方式 */
+            /* align-content: flex-start; */
+            /* align-content: center; */
+            align-content: space-evenly;
+            
+
+        }
+        .box div:nth-child(2){
+            /* 给单独一个盒子侧轴进行拉伸 */
+            align-self: flex-start;
+        }
+
+        .box div {
+            width: 10px;
+            height: 10px;
+            background-color: pink;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="item" style="background-color: blue;">1</div>
+        <div class="item" style="background-color: blueviolet;">2</div>
+        <div class="item" style="background-color: brown">3</div>
+        <div class="item" style="background-color: green;">4</div>
+        <div class="item" style="background-color: yellow;">5</div>
+        <div class="item" style="background-color: red;">6</div>
+    </div>
+    <div class="box">
+        <div>1</div>
+        <div>2</div>
+        <div>3</div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C13 Memory Card Game</title>
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+        body{
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            padding:30px;
+        }
+        .info-bar{
+            display:flex;
+            justify-content:space-between;
+            width:420px;
+            margin-bottom:20px;
+            font-size:18px;
+        }
+        .game-board{
+            display:grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap:12px;
+            perspective: 1000px; /* 3D透视，必须，实现翻转动画 */
+        }
+        .card{
+            width:80px;
+            height:80px;
+            position:relative;
+            cursor:pointer;
+            transform-style: preserve-3d;
+        }
+        .card-front, .card-back{
+            position:absolute;
+            width:100%;
+            height:100%;
+            backface-visibility:hidden; /* 背面隐藏，翻转核心 */
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:32px;
+            border-radius:6px;
+        }
+        .card-back{
+            background-color:#1967d2;
+            color:white;
+        }
+        .card-front{
+            background:#fff;
+            border:1px solid #ccc;
+            transform: rotateY(180deg);
+        }
+        /* 翻转类 */
+        .card.flipped{
+            transform: rotateY(180deg);
+        }
+        /* 匹配成功，锁定，不能再点击 */
+        .card.matched{
+            pointer-events:none;
+        }
+        /* 结束遮罩 */
+        .overlay{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.7);
+            display:none;
+            align-items:center;
+            justify-content:center;
+            z-index:99;
+        }
+        .overlay-content{
+            background:white;
+            padding:40px;
+            border-radius:10px;
+            text-align:center;
+        }
+        .overlay h2{
+            margin-bottom:20px;
+        }
+        .overlay p{
+            font-size:18px;
+            margin:10px 0;
+        }
+        #restartBtn{
+            margin-top:20px;
+            padding:12px 24px;
+            font-size:16px;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Memory Card Game</h1>
+    <div class="info-bar">
+        <div>Moves: <span id="moveCount">0</span></div>
+        <div>Time: <span id="time">0:00</span></div>
+    </div>
+    <div class="game-board" id="board"></div>
+
+    <!-- 游戏完成遮罩 -->
+    <div class="overlay" id="winOverlay">
+        <div class="overlay-content">
+            <h2>🎉 All pairs matched!</h2>
+            <p>Total Moves: <span id="finalMoves"></span></p>
+            <p>Elapsed Time: <span id="finalTime"></span></p>
+            <button id="restartBtn">Restart</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const board = document.getElementById('board');
+        const moveCountEl = document.getElementById('moveCount');
+        const timeEl = document.getElementById('time');
+        const winOverlay = document.getElementById('winOverlay');
+        const finalMovesEl = document.getElementById('finalMoves');
+        const finalTimeEl = document.getElementById('finalTime');
+        const restartBtn = document.getElementById('restartBtn');
+
+        let moves = 0;
+        let startTime = null;
+        let timer = null;
+        let flippedCards = [];
+        let lockBoard = false; // 锁定，防止同时点多张
+        let matchedPairs = 0;
+        const totalPairs = 8;
+
+        // 卡片内容（8对）
+        const cardSymbols = ['A','A','B','B','C','C','D','D','E','E','F','F','G','G','H','H'];
+
+        // 洗牌函数
+        function shuffle(arr){
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        // 初始化游戏
+        function startGame(){
+            // 重置所有状态
+            moves = 0;
+            matchedPairs = 0;
+            flippedCards = [];
+            lockBoard = false;
+            moveCountEl.textContent = moves;
+            winOverlay.style.display = 'none';
+            clearInterval(timer);
+            startTime = Date.now();
+            // 启动计时
+            timer = setInterval(updateTime, 1000);
+
+            // 洗牌
+            const shuffled = shuffle([...cardSymbols]);
+            board.innerHTML = '';
+            shuffled.forEach(symbol => {
+                const cardDiv = document.createElement('div');
+                cardDiv.classList.add('card');
+                cardDiv.innerHTML = `
+                    <div class="card-back">?</div>
+                    <div class="card-front">${symbol}</div>
+                `;
+                cardDiv.addEventListener('click', flipCard);
+                board.appendChild(cardDiv);
+            })
+        }
+
+        // 翻牌逻辑
+        function flipCard(){
+            const card = this;
+            // 如果锁定、已经翻开、已经匹配，直接return
+            if(lockBoard) return;
+            if(card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            // 选了2张，判断是否匹配
+            if(flippedCards.length === 2){
+                moves++;
+                moveCountEl.textContent = moves;
+                checkMatch();
+            }
+        }
+
+        // 检查是否配对成功
+        function checkMatch(){
+            const [card1, card2] = flippedCards;
+            lockBoard = true; // 锁定，防止继续点击
+
+            if(card1.querySelector('.card-front').innerText === card2.querySelector('.card-front').innerText){
+                // ✅匹配成功
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                flippedCards = [];
+                lockBoard = false;
+
+                // 判断游戏是否全部完成
+                if(matchedPairs === totalPairs){
+                    clearInterval(timer);
+                    setTimeout(showWinOverlay, 500);
+                }
+            }else{
+                // ❌不匹配，0.8s后翻回去（题目要求0.8s）
+                setTimeout(()=>{
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 800);
+            }
+        }
+
+        // 更新时间
+        function updateTime(){
+            const diff = Math.floor((Date.now() - startTime)/1000);
+            const min = String(Math.floor(diff / 60)).padStart(2,'0');
+            const sec = String(diff % 60).padStart(2,'0');
+            timeEl.textContent = `${min}:${sec}`;
+        }
+
+        // 显示胜利弹窗
+        function showWinOverlay(){
+            const diff = Math.floor((Date.now() - startTime)/1000);
+            const min = String(Math.floor(diff / 60)).padStart(2,'0');
+            const sec = String(diff % 60).padStart(2,'0');
+            finalMovesEl.textContent = moves;
+            finalTimeEl.textContent = `${min}:${sec}`;
+            winOverlay.style.display = 'flex';
+        }
+
+        restartBtn.addEventListener('click', startGame);
+        // 页面加载直接启动游戏
+        startGame();
+    </script>
+</body>
+</html>

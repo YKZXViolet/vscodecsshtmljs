@@ -1,0 +1,95 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C1 CSS Border Animation</title>
+    <style>
+        /* 注册角度变量，用来平滑旋转圆锥渐变 */
+        @property --rotate {
+            syntax: "<angle>";
+            initial-value: 0deg;
+            inherits: false;
+        }
+        .box{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 50px auto;
+        }
+
+        .btn-wrap {
+            position: relative;
+            display: inline-block;
+
+            padding: 4px;
+            /* 边框线条宽度 */
+            border-radius: 12px;
+            /* 统一圆角 */
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 旋转背景层：两条错开半圈的线条 */
+        .btn-wrap::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: conic-gradient(from var(--rotate),
+                    #6389f8 0deg,
+                    #6389f8 10deg,
+                    transparent 10deg,
+                    transparent 180deg,
+                    #6389f8 180deg,
+                    #6389f8 190deg,
+                    transparent 190deg,
+                    transparent 360deg);
+            animation: spin 3s linear infinite;
+            z-index: -1;
+            transition: filter 0.2s ease;
+        }
+
+        .btn-wrap button {
+            border: none;
+            border-radius: inherit;
+            padding: 14px 36px;
+            font-size: 18px;
+            background: #4974e8;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s ease, filter 0.2s ease;
+        }
+
+        /* hover 整体变亮：按钮 + 旋转边框同时提亮 */
+        .btn-wrap:hover::before {
+            filter: brightness(1.4);
+        }
+
+        .btn-wrap:hover button {
+            background: #5b86ff;
+            filter: brightness(1.25);
+        }
+
+        @keyframes spin {
+            0% {
+                --rotate: 0deg;
+            }
+
+            100% {
+                --rotate: 360deg;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <div class="btn-wrap">
+            <button>Lorem</button>
+        </div>
+    </div>
+</body>
+
+</html>

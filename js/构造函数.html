@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <p>123</p>
+    <button>按钮</button>
+    <script>
+        // function Lei(name,price,count){
+        //     this.name = name
+        //     this.price = price
+        //     this.count = count
+
+
+        // }
+        // const a = new Lei('累',1999,20)
+        // console.log(a)
+        // const fn = () =>{
+        //     console.log(123)
+        // }
+        // fn()
+        //箭头函数只有一行代码可以省略大括号和return
+        // const fn = x => x+ x
+        // console.log(fn(1))
+        // const getSum = (...arr) => {
+        //     let sum = 0
+        //     for(let i = 0; i < arr.length; i++){
+        //         sum += aii[i]
+
+        //     }
+        //     return sum
+        // }
+        // const result = getSum(2,3,4)
+        // console.log(result)
+        //实例与静态
+        // function Pig(name){
+        //     this.name = name
+        // }
+        // const peiqi = new Pig('佩奇')
+        // const qiaozhi = new Pig('乔治')
+        // peiqi.name = '小猪佩奇'
+        //Object
+        // const o = {uname: 'pink',age: 18}
+        //获得所有属性名
+        // console.log(Object.keys(o))
+        // 获得所有属性值
+        // console.log(Object.values(o))
+        //拷贝
+        // const oo ={}
+        // Object.assign(oo,o)
+        // console.log(oo)
+        //给o新增属性
+        // Object.assign(o,{gender:'女'})
+        // console.log(o)
+        //递归
+        // let i =1
+        // function fn(){
+        //     console.log(`${i}`)
+        //     if (i>= 6){
+        //         return
+
+
+        //     }
+        //     i++
+        //     fn()
+
+        // }
+        // fn()
+        //找错
+        // function counter(x,y){
+        //     if (!x || !y){
+        //         throw new Error('无参数')
+        //     }
+        //     return x + y
+        // }
+        // counter()
+
+        // function fn(){
+        //     //可能发送错误的代码写道try
+        //     try {
+        //         const p = document.querySelector('.p')
+        //         p.style.color = 'red'
+
+        //     }catch(err){
+        //         //拦截错误，浏览器提供的错误信息但不中断程序进行
+
+        //         console.log(err.message)
+        //         return   //加return中断程序
+        //     }
+        // }
+        // fn()
+        //
+        // const obj = {
+        //     uname:'pink'
+        // }
+        // function fn(){
+        //     console.log(thid)
+        // }
+        // fn.call() // 调用函数改变this指向，第二个参数为普通参数
+        // fn.apply() //调用函数改变this指向,第二个参数为数组
+        //bind() //不调用函数改变this指向, 
+        //按钮时间
+        // document.querySelector('button').addEventListener('click', function () {
+        //     const originalText = this.textContent
+        //     let count = 2
+
+        //     this.disabled = true
+        //     this.textContent = count + 's 后重试'
+
+        //     const timer = setInterval(()=> {
+        //         count--
+        //         if (count <= 0) {
+        //             clearInterval(timer)
+        //             this.disabled = false
+        //             this.textContent = originalText
+        //         } else {
+        //             this.textContent = count + 's 后重试'
+
+        //         }
+
+
+        //     }, 1000)
+        // })
+
+    </script>
+
+</body>
+
+</html>

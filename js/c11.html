@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .box {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            
+
+        }
+        .box.show{
+            display: flex;
+        }
+        .lightImg{
+            max-width: 80%;
+            max-height: 80%;
+           
+        }
+        .X{
+            position: absolute; top: 20px; right: 30px;
+            font-size: 30px; background: none; border: none;
+            color: #fff; cursor: pointer;
+        }
+        .left,.right{
+            position: absolute; top: 50%; transform: translateY(-50%);
+            font-size: 20px; padding: 10px 16px;
+            background: rgba(255,255,255,.8); border: none;
+            cursor: pointer; border-radius: 4px;
+        }
+        .left{ left: 20px; }
+        .right{ right: 20px; }
+    </style>
+</head>
+
+<body>
+    <img src="./tupian111/8720.jpg_wh860.jpg" alt="" class="lightList">
+    <img src="./tupian111/9776.jpg_wh860.jpg" alt="" class="lightList">
+    <img src="./tupian111/R-C.jpg" alt="" class="lightList">
+    <div class="box">
+        <button class="X">X</button>
+        <button class="left">&lt;</button>
+        <img src="" alt="" class="lightImg">
+        <button class="right">&gt;</button>
+
+    </div>
+    <script>
+        const X = document.querySelector('.X')
+        const left = document.querySelector('.left')
+        const right = document.querySelector('.right')
+        const lightList = document.querySelectorAll('.lightList')
+        const box = document.querySelector('.box')
+        const lightImg = document.querySelector('.lightImg')
+        let index = 0
+        lightList.forEach(function (item, i) {
+            item.onclick = function () {
+                index = i
+                lightImg.src = item.src
+                box.classList.add('show')
+
+            }
+        })
+        X.onclick = function () {
+            box.classList.remove('show')
+        }
+        left.onclick = function () {
+            index = (index - 1 + lightList.length) % lightList.length
+            lightImg.src = lightList[index].src
+
+        }
+         right.onclick = function () {
+            index = (index + 1) % lightList.length
+            lightImg.src = lightList[index].src
+
+        }
+
+    </script>
+</body>
+
+</html>

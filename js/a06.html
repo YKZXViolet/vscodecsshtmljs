@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+
+        }
+        .acc{
+            width: 300px;
+            border: 1px solid #000;
+        }
+        details{
+            overflow: hidden;
+        }
+        summary{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            list-style: none;
+        }
+        summary::-webkit-details-marker{
+            display: none;
+        }
+        summary::after{
+            content: "▼";
+            transition: transform 0.3s ease;
+
+        }
+        details[open] > summary::after{
+            transform: rotate(180deg);
+        }
+        details > div{
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        details[open] > div {
+            max-height: 2000px;
+        }
+        .lv2{
+            padding-left: 16px;
+        }
+        .lv3{
+            padding-left: 32px;
+        }
+        
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <details name="gl">
+            <summary>Products</summary>
+            <div>
+                <details name="g2" class="lv2">
+                    <summary>Services</summary>
+                    <div>
+                        <details name="g3" class="lv3">
+                            <summary>Design</summary>
+                            <div>
+                                <details name="g4" class="lv3">
+                                    <summary>UI</summary>
+                                </details>
+                                <details name="g4" class="lv3">
+                                    <summary>Branding</summary>
+                                </details>
+                            </div>
+                        </details>
+                        <details name="g3" class="lv3">
+                            <summary>Training</summary>
+                        </details>
+                        <details name="g3" class="lv3">
+                            <summary>Support</summary>
+                        </details>
+                    </div>
+                </details>
+            </div>
+        </details>
+    </div>
+</body>
+</html>

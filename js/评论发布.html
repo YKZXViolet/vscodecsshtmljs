@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www</title>
+    <style>
+        *{
+            width: 0;
+            height: 0;
+            box-sizing: border-box;
+        }
+        .tab {
+            width: 590px;
+            height: 340px;
+            margin: 20px;
+            border: 1px solid pink;
+
+        }
+
+        .tab-nav {
+            width: 100%;
+            height: 60px;
+            line-height: 60px;
+            display: flex;
+            justify-content: space-between;
+
+        }
+
+        .tab-nav h3 {
+            font-size: 24px;
+            font-weight: normal;
+            margin-left: 20px;
+        }
+        .tab-nav ul{
+            list-style: none;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .tab-nav ul li {
+            margin: 0 20px;
+            font-size: 14px;
+        }
+        .tab-nav ul li a {
+            text-decoration: none;
+            border-bottom: 2px solid transparent;
+            color: #333;
+        }
+
+        .tab-nav ul li a.active {
+            border-color: #e1251b;
+            color: #e1251b;
+        }
+
+        .tab-content {
+            padding: 0 16px;
+
+        }
+
+        .tab-content .item {
+            display: none;
+        }
+
+        .tab-content .item.active {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- <textarea name="" id="" cols="30" rows="10"></textarea> -->
+    <div class="tab">
+        <div class="tab-nav">
+            <h3>每日</h3>
+            <ul>
+                <li><a class="active" href="javascript:;">美食1</a></li>
+                <li><a href="javascript:;">美食2</a></li>
+                <li><a href="javascript:;">美食3</a></li>
+                <li><a href="javascript:;">美食4</a></li>
+                <li><a href="javascript:;">美食5</a></li>
+
+            </ul>
+        </div>
+        <div class="tab-content">
+            <div class="item active"><img src="https://picsum.photos/id/1/550/260" alt=""></div>
+            <div class="item"><img src="https://picsum.photos/id/1/550/260" alt=""></div>
+            <div class="item"><img src="https://picsum.photos/id/1/550/260" alt=""></div>
+            <div class="item"><img src="https://picsum.photos/id/1/550/260" alt=""></div>
+            <div class="item"><img src="https://picsum.photos/id/1/550/260" alt=""></div>
+        </div>
+
+
+    </div>
+    <script>
+        // const str = '     im a   teacher'
+        // //console.log(str.trim()) // 去除左右空格
+        // const tx = document.querySelector('textarea')
+        // tx.addEventListener('keyup',function(e){
+        //     if (e.key === 'enter'){
+        //     //  console.log(tx.value.trim() ==='')   
+        //      console.log(tx.value.trim() !=='')
+        //     }
+        // })
+
+
+        //tap切换栏
+        const as = document.querySelectorAll('.tab-nav a')
+        // const items = document.querySelectorAll('.tab-content .item')
+
+        for (let i = 0; i < as.length; i++) {
+            as[i].addEventListener('mouseenter', function () {
+                // console.log('鼠标经过')
+                //移除active
+                document.querySelector('.tab-nav .active').classList.remove('active')
+                //这添加类active   this  当前那个a
+                this.classList.add('active')
+                document.querySelector('.tab-content .active').classList.remove('active')
+                document.querySelector(`.tab-content .item:nth-child(${i + 1})`).classList.add('active')
+                // items[i].classlist.add('active')
+
+
+            })
+        }
+
+    </script>
+
+</body>
+
+</html>

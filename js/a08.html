@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            box-sizing: border-box; /* 盒子模型，padding和border不会撑大元素 */
+        }
+        body {
+            background: white; /* 页面背景色白色 */
+            font-family: Arial, sans-serif; /* 设置字体 */
+            padding: 30px; /* 页面内边距 */
+            text-align: center; /* 内容居中 */
+        }
+        canvas {
+            border: 1px solid lightgray; /* 画布边框，浅灰色 */
+            background: white; /* 画布背景白色 */
+        }
+        .control-panel {
+            margin-bottom: 20px; /* 控制区域和画布之间的下边距 */
+        }
+        input[type="number"] {
+            padding: 8px; /* 输入框内边距 */
+            width: 80px; /* 输入框宽度 */
+            font-size: 16px; /* 输入文字大小 */
+        }
+        button {
+            padding: 8px 16px; /* 按钮上下、左右内边距 */
+            margin-left: 8px; /* 按钮和输入框之间的左边距 */
+            cursor: pointer; /* 鼠标悬浮变成小手 */
+            font-size: 16px; /* 按钮文字大小 */
+        }
+    </style>
+</head>
+<body>
+    <h2>Approximation using Inscribed Regular Polygon</h2>
+    <div class="control-panel">
+        <label>Sides (0~12):</label>
+        <input type="number" id="sideInput" min="0" max="12" value="6">
+        <button onclick="draw()">Draw</button>
+    </div>
+    <canvas id="canvas" width="600" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas'); // 获取canvas画布元素
+        const ctx = canvas.getContext('2d'); // 获取2D绘图上下文
+        const sideInput = document.getElementById('sideInput'); // 获取边数输入框
+
+        function draw(){ // 绘图主函数
+            const n = parseInt(sideInput.value); // 获取输入框的值，转为整数
+            if(n < 0 || n > 12){ // 判断数值是否超出0~12范围
+                alert("Please enter a number between 0 and 12"); // 提示文字修正拼写
+                return; // 结束函数，不继续绘图
+            }
+            ctx.clearRect(0,0,canvas.width,canvas.height); // 清空整个画布
+
+            const centerX = canvas.width / 2; // 圆心X坐标（修正拼写wtdth→width）
+            const centerY = canvas.height / 2; // 圆心Y坐标
+            const radius = 220; // 参考圆半径
+
+            // 绘制灰色虚线参考圆
+            ctx.beginPath(); // 开启一条新绘图路径
+            ctx.setLineDash([4,3]); // 设置虚线样式：4px实线，3px空白
+            ctx.strokeStyle = 'gray'; // 描边颜色灰色（修正storkeStyle拼写错误）
+            ctx.lineWidth = 1; // 线条粗细为1px
+            ctx.arc(centerX,centerY,radius,0,Math.PI*2); // 绘制完整圆形
+            ctx.stroke(); // 执行描边
+            ctx.setLineDash([]); // 取消虚线，后续图形恢复实线
+
+            let approxPi; // 声明存储π近似值的变量
+            if(n <= 2){ // 边数≤2，无法构成多边形
+                approxPi = "N/A";
+            }else{ // 边数≥3，绘制内接正多边形
+                ctx.beginPath(); // 开启多边形路径
+                for(let i = 0;i <= n;i++){ // 循环计算每一个顶点
+                    const angle = (i / n) * Math.PI * 2; // 计算顶点弧度
+                    const x = centerX + radius * Math.cos(angle); // 顶点x坐标
+                    const y = centerY + radius * Math.sin(angle); // 顶点y坐标
+                    if(i===0) ctx.moveTo(x,y); // 第一个点：移动画笔起点
+                    else ctx.lineTo(x,y); // 其余点：连线
+                }
+                ctx.strokeStyle = 'red'; // 多边形描边颜色红色，加上引号
+                ctx.lineWidth = 2; // 多边形线条粗细2px
+                ctx.stroke(); // 绘制多边形
+                approxPi = n * Math.sin(Math.PI / n); // 公式计算π近似值
+            }
+
+            // 在画布上输出文字
+            ctx.fillStyle = 'black'; // 文字颜色黑色，加上引号
+            ctx.font = '18px Arial'; // 设置文字大小和字体
+            ctx.textAlign = 'center'; // 文字水平居中
+            ctx.fillText(`Sides: ${n}`, centerX, 40); // 显示边数
+            if(approxPi !== "N/A") { // 判断是否可以计算π
+                ctx.fillText(`π ≈ ${approxPi.toFixed(8)}`, centerX, 70); // 输出π，保留8位小数
+            } else {
+                ctx.fillText(`π ≈ ${approxPi}`, centerX, 70); // 输出N/A
+            }
+        }
+        draw(); // 页面加载完成，自动调用一次绘图
+    </script>
+</body>
+</html>

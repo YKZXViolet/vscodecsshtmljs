@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C2 Split-Screen Text Slider</title>
+<style>
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body{
+  overflow: hidden;
+}
+
+.wrap{
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+.top,
+.bottom{
+  width: 100vw;
+  height: 50vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.top{
+  background: linear-gradient(to right, #111 50%, #eee 50%);
+}
+
+.bottom{
+  background: linear-gradient(to right, #eee 50%, #111 50%);
+}
+
+.text{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 8vw;
+  font-weight: bold;
+  white-space: nowrap;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.top .text{
+  left: 0;
+  animation: moveRight 7s linear infinite;
+}
+
+.bottom .text{
+  right: 0;
+  animation: moveLeft 7s linear infinite;
+}
+
+@keyframes moveRight{
+  0%{
+    transform: translateY(-50%) translateX(-100%);
+  }
+  100%{
+    transform: translateY(-50%) translateX(100vw);
+  }
+}
+
+@keyframes moveLeft{
+  0%{
+    transform: translateY(-50%) translateX(100%);
+  }
+  100%{
+    transform: translateY(-50%) translateX(-100vw);
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="text">SPLIT TEXT</div>
+  </div>
+
+  <div class="bottom">
+    <div class="text">SPLIT TEXT</div>
+  </div>
+
+</div>
+</body>
+</html>

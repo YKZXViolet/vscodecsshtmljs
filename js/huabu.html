@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>画布绘图板</title>
+    <style>
+        .container{
+            width: fit-content;
+            margin: 20px auto;
+        }
+        .toolbar{
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        canvas{
+            border: 1px solid #ccc;
+            cursor: crosshair;
+            touch-action: none; /* 阻止手机滚动干扰绘画 */
+        }
+        button{
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+        button.active{
+            background: #4080ff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 工具栏 -->
+         <div class="toolbar">
+            <input type="color" id="colorPicker" value="#ff0000">
+            <label>大小</label>
+            <input type="range" id="sizeRange" min="1" max="50" value="5">
+            <button class="active" id="btnBrush">Brush</button>
+            <button id="btnRubber">Rubber</button>
+            <button id="btnClear">清空画布</button>
+            <input type="file" id="fileInput" accept="image/*">
+            <button id="savePNG">Save PNG</button>
+            <button id="saveJPG">Save JPG</button>
+            
+         </div>
+         <canvas id="drawCanvas" width="800" height="600"></canvas>
+    </div>
+    <script>
+        const canvas = document.querySelector('#drawCanvas')
+        const ctx = canvas.getContext('2d')
+        const colorPicker = document.querySelector('#colorPicker')
+        const sizeRange = document.querySelector('#sizeRange')
+        const btnBrush = document.querySelector('#btnBrush')
+        const btnRubber = document.querySelector('#btnRubber')
+        const btnClear = document.querySelector('#btnClear')
+        const fileInput = document.querySelector('#fileInput')
+        const savePNG = document.querySelector('#savePNG')
+        const saveJPG = document.querySelector('#saveJPG')
+
+        let isDrawing = false
+        let tool = 'brush'
+        let lineWidth = Number(sizeRange.value)
+        let strokeColor = colorPicker.value
+        let lastX = 0, lastY = 0
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+
+        // 画笔
+        btnBrush.onclick = ()=>{
+            tool = 'brush'
+            btnBrush.classList.add('active')
+            btnRubber.classList.remove('active')
+            ctx.globalCompositeOperation = 'source-over' // 修复复合模式残留
+        }
+        // 橡皮
+        btnRubber.onclick = ()=>{
+            tool = 'rubber'
+            btnRubber.classList.add('active')
+            btnBrush.classList.remove('active')
+        }
+        // 清屏
+        btnClear.onclick = ()=>{
+            ctx.clearRect(0,0,canvas.width,canvas.height)
+        }
+
+        sizeRange.oninput = ()=>{
+            lineWidth = Number(sizeRange.value)
+        }
+        colorPicker.oninput = ()=>{
+            strokeColor = colorPicker.value
+        }
+
+        // 获取坐标公共函数
+        function getPos(e){
+            const rect = canvas.getBoundingClientRect()
+            // 兼容鼠标 / 触摸事件
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            }
+        }
+
+        function startDraw(e){
+            e.preventDefault()
+            isDrawing = true
+            const pos = getPos(e)
+            lastX = pos.x
+            lastY = pos.y
+        }
+        function draw(e){
+            if(!isDrawing) return
+            e.preventDefault()
+            const pos = getPos(e)
+            const x = pos.x
+            const y = pos.y
+
+            ctx.beginPath()
+            ctx.moveTo(lastX,lastY)
+            ctx.lineTo(x,y)
+            ctx.lineWidth = lineWidth
+            if(tool === 'brush'){
+                ctx.globalCompositeOperation = 'source-over'
+                ctx.strokeStyle = strokeColor
+            }else{
+                ctx.globalCompositeOperation = 'destination-out'
+            }
+            ctx.stroke()
+            lastX = x
+            lastY = y
+        }
+        const stopDraw = ()=> isDrawing = false
+
+        // 鼠标事件
+        canvas.addEventListener('mousedown', startDraw)
+        canvas.addEventListener('mousemove', draw)
+        canvas.addEventListener('mouseup', stopDraw)
+        canvas.addEventListener('mouseout', stopDraw)
+
+        // 触摸事件（手机绘画）
+        canvas.addEventListener('touchstart', startDraw)
+        canvas.addEventListener('touchmove', draw)
+        canvas.addEventListener('touchend', stopDraw)
+        canvas.addEventListener('touchcancel', stopDraw)
+
+        // 上传图片，自适应缩放
+        fileInput.onchange = function(e){
+            const file = e.target.files[0]
+            if(!file) return
+            const img = new Image()
+            img.src = URL.createObjectURL(file)
+            img.onload = ()=>{
+                // 等比例缩放图片适配画布
+                const cw = canvas.width
+                const ch = canvas.height
+                let iw = img.width
+                let ih = img.height
+                const scale = Math.min(cw / iw, ch / ih)
+                iw *= scale
+                ih *= scale
+                const dx = (cw - iw)/2
+                const dy = (ch - ih)/2
+                ctx.drawImage(img, dx, dy, iw, ih)
+            }
+        }
+
+        savePNG.onclick = ()=>{
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = 'drawing.png';
+            link.click();
+        }
+        // JPG导出，填充白底
+        saveJPG.onclick = ()=>{
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.fillStyle = '#ffffff';
+            tempCtx.fillRect(0,0,tempCanvas.width,tempCanvas.height);
+            tempCtx.drawImage(canvas,0,0);
+            const link = document.createElement('a');
+            link.href = tempCanvas.toDataURL('image/jpeg',0.95);
+            link.download = 'drawing.jpg';
+            link.click();
+        }
+        
+    </script>
+</body>
+</html>

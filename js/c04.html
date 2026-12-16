@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九宫图</title>
+    <!-- <link rel="stylesheet" href="./style.css"> -->
+
+    <style>
+        .box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            /* max-width: 600px; */
+        /* margin-top: 0 auto; */
+
+         } 
+
+
+        .tupian {
+            background-color: #fff;
+            display: grid;
+            gap: 5px;
+            max-width: 600px;
+            grid-template-columns: repeat(3, 1fr);
+            margin: 0 auto;
+            padding: 5px;
+            counter-reset: excess -9 total 0;
+            width: 100%;
+            height: 100%;
+
+
+        }
+
+        .tupian:has(.tu:nth-child(n+10))>.tu:nth-child(9)::after {
+            content: "+" counter(excess);
+
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+
+
+        .tu {
+            aspect-ratio: 1;
+            position: relative;
+            overflow: hidden;
+            counter-increment: excess 1 total 1;
+
+        }
+
+        .tupian>.tu:nth-child(n+10) {
+            visibility: hidden;
+            height: 0;
+            min-height: 0;
+            padding: 0;
+        }
+
+        .tu img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+
+        }
+
+
+
+        button {
+            /* padding: 5px; */
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <div class="box1">
+            wuwuwuuuwuwuwuwuwudkhgveoritygopitbv98i80uvbg3-9pe4tub984ifjldjkfhoikj
+            refjkdsjvueifkjjjkdvhoieitujfhefjk;bsjbfg jkngk;jeerkg svjvm,vc kroti
+
+            <div class="tupian">
+
+
+                <div class="tu"><img src="./tupian111/8720.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/9776.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/R-C.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/8720.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/8720.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/9776.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/8720.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/R-C.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/9776.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/8720.jpg_wh860.jpg" alt=""></div>
+                <div class="tu"><img src="./tupian111/R-C.jpg" alt=""></div>
+
+            </div>
+        </div>
+    </div>
+    <button>Remove First Image</button>
+    <!-- <script>
+        const box = document.querySelector('.tupian')
+        const btn = document.querySelector('button')
+        btn.addEventListener('click',function(){
+            const firstItem = document.querySelector('.tu')
+            if(firstItem){
+                firstItem.remove()
+            }
+        })
+    </script> -->
+</body>
+
+</html>

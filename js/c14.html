@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body,html{
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+
+        }
+        canvas{
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+    <canvas id="fireworkCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('fireworkCanvas')
+        const ctx = canvas.getContext('2d')
+        let particles = []
+        function resizeCanvas(){
+            canvas.width = window.innerWidth
+            canvas.height = window.innerHeight
+
+        }
+        window.addEventListener('resize',resizeCanvas)
+        resizeCanvas()
+        function randomColor(){
+            const hue = Math.random()*360
+            return `hsl(${hue},100%,60%)`
+
+        }
+        class Particle{
+            constructor(x,y,color){
+                this.x = x
+                this.y = y
+                this.color = color
+                const angle = Math.random()*Math.PI * 2
+                const speed = Math.random()*4 + 1
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01; // 透明度衰减
+                this.gravity = 0.05; // 重力
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity; // 受重力影响
+                this.alpha -= this.decay;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 触发烟花（随机位置）
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * canvas.height * 0.6; // 偏上方爆炸
+            const color = randomColor();
+            // 每次爆炸产生 50-100 个粒子
+            const count = Math.floor(Math.random() * 50) + 50;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        // 动画主循环
+        function animate() {
+            // 使用半透明黑填充，制造拖尾效果
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 更新并绘制所有粒子
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                // 如果粒子完全透明，从数组中移除
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // 页面加载后直接启动，并设置随机间隔生成烟花
+        setInterval(createFirework, 100);
+        animate();
+    </script>
+</body>
+</html>

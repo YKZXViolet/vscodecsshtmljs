@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>c03</title>
+  <style>
+    .container{
+      display: flex;
+      margin: 120px;
+      gap: 120px;
+      perspective: 1000px;
+    }
+
+
+    .cube-left,.cube-right{
+      width: 120px;
+      height: 120px;
+      position: relative;
+      transform-style: preserve-3d;
+
+
+    }
+    .face{
+      width: 120px;
+      height: 120px;
+      position: absolute;
+      opacity: 0.8;
+
+    }
+    .front{
+     
+      background-color: red;
+      transform: rotateY(0deg) translateZ(60px);
+    }
+    .back{
+     background-color: orange;
+     transform: rotateY(180deg) translateZ(60px);
+    }
+    .left{
+      background-color: yellow;
+      transform: rotateY(90deg) translateZ(60px);
+    }
+    .right{
+      background-color: green;
+      transform: rotateY(-90deg) translateZ(60px);
+
+    }
+    .top{
+      background-color: blue;
+      transform: rotateX(90deg) translateZ(60px);
+    }
+    .bottom{
+      background-color: purple;
+      transform: rotateX(-90deg) translateZ(60px);
+    }
+    .cube-left{
+      animation: rotateLR 6s linear infinite;
+    }
+    .cube-right{
+      animation: rotateUD 6s linear infinite;
+    }
+    @keyframes rotateLR{
+      from{
+        transform: rotateY(0deg);
+      }
+      to{
+        transform: rotateY(360deg);
+      }
+    }
+    @keyframes rotateUD{
+      from{
+        transform: rotateX(0deg);
+      }
+      to{
+        transform: rotateX(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="cube-left">
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face left"></div>
+      <div class="face right"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+
+    <div class="cube-right">
+       <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face left"></div>
+      <div class="face right"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+
+    </div>
+
+  </div>
+</body>
+
+</html>

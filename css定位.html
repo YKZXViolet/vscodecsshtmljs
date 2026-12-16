@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>定位练习</title>
+<style>
+    
+    div{
+        /* 相对定位，不脱标，占位 据原位置100px*/
+        position: relative;
+        top: 100px;
+    }
+    .weizhi{
+        position: relative;
+        margin: auto;
+        width: 200px;
+        height: 200px;
+        background-color: blueviolet;
+    }
+    .weizhi span{
+        /* 绝对定位，脱标，不占位 */
+        position: absolute;
+        width: 92px;
+        height: 32px;
+        background-color: rgba(0,0,0,0.5);
+        text-align: center;
+        line-height: 30px;
+        color: #fff;
+    }
+    .box3{
+        right: 0;
+        display: block;
+        position: fixed;
+        background-color:pink;
+        width: 100px;
+        height: 100px;
+    }
+
+    .box1 {background-color: aqua;width: 350px;height: 350px;}
+    .box-normal {background-color: yellow;width: 100px;height: 100px;}
+    .box-relative {background-color: brown;width: 150px;height: 150px;position: relative; left: 100px;top: 100px;}
+    .box2 {width: 350px;background-color: yellow;margin-bottom: 300px;}
+    .box-absolute {width: 100px;height: 100px;background-color: blue;position: absolute;left: 120px;}
+    .box-fixed {width: 100px;height: 100px;background-color: blueviolet;position: fixed;right: 0;top: 500px;}
+</style>
+</head>
+<body>
+    <div class="box1">性相对定位</div>
+    <div class="box-normal"> 3333</div>
+    <div class="box-relative">2222 </div>
+    <div class="box2">绝对定位</div>
+    <div class="box-absolute">1111</div>
+    <h1>固定定位</h1>
+    <div class="box-fixed">为什么不显示啊服了啊</div>
+    <div class="weizhi">
+        <span>活动</span>
+        <h4>介绍</h4>
+        <img src="https://www.itheima.com/images/logo.png">
+    </div>
+    <div class="box3">是的</div>
+</body>
+</html>

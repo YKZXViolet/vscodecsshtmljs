@@ -1,0 +1,72 @@
+/* .tupian{
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    max-width: 600px;
+    控制子项之间的间距 先行间距再列间距
+    gap: 4px 0;
+    margin: 1rem 0;
+
+}
+.tu{
+    aspect-ratio: 1;
+    position: relative;
+    overflow: hidden;
+
+}
+.tu img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* background-image: cover; */
+
+/* }
+.overflow-tu .overflow-text{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    color: white; */
+    /* background: rgba(0,0,0,0.45); */
+    
+
+/* }
+button{
+    padding: 6px 112px;
+    font-size: 16px;
+} */
+
+
+/* 计时器 */
+/* .timer-wrap{
+    display: flex;
+    margin: 0 auto;
+    padding: 30px;
+    background-color: #edf4fc;
+    
+}
+.btn-start .btn-reset{
+   padding: 10px;
+   
+    background-color: red;
+    justify-content: center;
+    align-items: center;
+}
+.btn-reset{
+    
+    background-color: yellow;
+}
+.shijian{
+    background-color: #333;
+    color: white;
+    font-size: 48px;
+    display: inline-block;
+    padding: 15px 30px;
+    border: 6px solid #777;
+    border-radius: 6px;
+}
+.ww{
+    margin-top: 20px;
+} */
+ 

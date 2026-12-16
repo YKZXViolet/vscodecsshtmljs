@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>练习成果</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;padding: 8px;
+        }
+        th,td {
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center;">表格的增删改查</h1>
+    <button>新增数据</button>
+    <table>
+        <tr>
+            <th>姓名</th>
+            <th>联系方式</th>
+            <th>操作</th>
+        </tr>
+        <tr>
+            <td>帅哥</td>
+            <td>10086</td>
+            <td>
+                <button>编辑</button>
+                <button>操作</button>
+            </td>
+        </tr>
+    </table>
+    <script>
+        function addRow(){
+           // var table = document.getElementById('table')
+            var length = table.rows.length;
+            console.log(length)
+        }
+    </script>
+    <br><hr>
+    <table border="1">
+        <thead>
+        <tr>
+            <th>表头</th>
+            <th>1</th>
+            <th>2</th>
+            <th>3</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!--rowspan为保留上单元格跨行合并(上下)
+        colspan为保留最左单元格列合并(左右)-->
+        <tr>
+            <td>内容</td>
+            <td rowspan="2">1</td>
+            <td>2</td>
+            <td>3</td>
+        </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td>结尾</td>
+                <td colspan="3">这是这个表格的最后一行</td>
+               <!--<td>这是这个表格的最后一行</td>
+                <td>这是这个表格的最后一行</td>--> 
+            </tr>
+        </tfoot>
+    </table>
+</body>
+</html>

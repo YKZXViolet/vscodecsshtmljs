@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+
+        }
+        .card{
+            position: relative;
+            width: 600px;
+            height: 320px;
+            margin: 30px 0;
+
+
+        }
+        #fanwrap{
+            width: 120px;
+            height: 180px;
+            background: #fff;
+            border: 1px solid #000;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #000;
+            transition: all 0.5s ease;
+            position: absolute;
+            cursor: pointer;
+            transform-origin: bottom center;
+        }
+        #nextBtn{
+            position: relative;
+            z-index: 999;
+            padding: 12px 24px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="card" id="fanwrap"></div>
+    <button id="nextBtn">NEXT POKER</button>
+    <script>
+        // 1. 获取DOM容器（卡牌扇的外层包裹）
+        const fanwrap = document.getElementById('fanwrap')
+        // 2. 获取Next Poker按钮
+        const nextBtn = document.getElementById('nextBtn')
+        const cardList = ["2","3","4","5","6","7","8","9","10","J","Q","k","A"]
+        const fanSlots = [
+        {x:0, y:0, deg:-30},
+        {x:25, y:-10, deg:-22},
+        {x:45, y:-18, deg:-14},
+        {x:60, y:-22, deg:-6},
+        {x:70, y:-22, deg:6},
+        {x:60, y:-18, deg:14},
+        {x:45, y:-10, deg:22},
+        {x:25, y:0, deg:30},
+        {x:0, y:10, deg:38}
+        ]
+        let activeCard = null
+        function renderCards(){
+            fanwrap.innerHTML = ""
+            cardList.forEach((cardText,idx)=>{
+                const div = document.createElement('div')
+                div.className = 'card'
+                div.innerText = cardText
+                const slot = fanSlots[idx]
+                div.style.transform = `translate(${slot.x}px,${slot.y}px) rotate($(slot.deg)deg)`
+                div.style.zIndex = idx
+                
+            })
+        }
+
+    </script>
+</body>
+</html>

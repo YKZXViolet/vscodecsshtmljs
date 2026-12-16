@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算器</title>
+     <style>
+        .wrapper{
+            counter-reset: total 0;
+        }
+        .box-item{
+            display: inline-block;
+            position: relative;
+            margin: 8px;
+
+        }
+        .box-item input{
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            /* opacity: 0; */
+            cursor: pointer;
+            z-index: 2;
+        }
+        .box{
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #333;
+            font-size: 22px;
+            box-sizing: border-box;
+        }
+        .box-item input:checked + .box{
+            background: gold;
+            border-width: 4px;
+        }
+        .box-10 input:checked{
+            counter-increment: total 10;
+        }
+        .box-32 input:checked{
+            counter-increment: total 32;
+        }
+        .box-64 input:checked{
+            counter-increment: total 64;
+        }
+        .box-neg15 input:checked{
+            counter-increment: total -15;
+        }
+        .sum-display::after{
+            content:"sum: " counter(total);
+            font-size: 22px;
+        }
+     </style>
+
+</head>
+<body>
+    <div class="wrapper">
+        <div class="box-item box-10">
+            <input type="checkbox">
+            <div class="box">10</div>
+        </div>
+        <div class="box-item box-32">
+            <input type="checkbox">
+            <div class="box">32</div>
+        </div>
+        <div class="box-item box-64">
+            <input type="checkbox">
+            <div class="box">64</div>
+        </div>
+        <div class="box-item box-neg15">
+            <input type="checkbox">
+            <div class="box">-15</div>
+        </div>
+        <div class="sum-display"></div>
+    </div>
+
+</body>
+</html>

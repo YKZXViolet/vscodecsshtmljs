@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"> <!-- 设置网页编码为UTF-8，支持中文 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 适配移动端视口 -->
+    <title>Document</title> <!-- 网页标题 -->
+    <style>
+        div{
+            font-size: 25px; /* 设置div内文字大小25px */
+        }
+        .size{
+            font-size: 50px; /* 该类文字大小50px */
+            color: cyan; /* 文字颜色青色 */
+        }
+        button{
+            background-color: blue; /* 按钮背景蓝色 */
+            color: white; /* 按钮文字白色 */
+            border: none; /* 去掉默认边框 */
+            padding: 6px 12px; /* 按钮内边距 */
+            cursor: pointer; /* 鼠标悬浮变成小手 */
+        }
+        .text span.correct{
+            color: green; /* 输入正确的文字绿色 */
+        }
+        .text span.wrong{
+            color: red; /* 输入错误的文字红色 */
+        }
+        .text{
+            margin: 20px 0; /* 上下外边距20px */
+            font-size: 30px; /* 提示文本字号30px */
+            letter-spacing: 2px; /* 字间距加宽 */
+        }
+        textarea{
+            width: 300px; /* 输入框宽度300px */
+            height: 80px; /* 输入框高度80px */
+        }
+    </style>
+</head>
+<body>
+    <h1>Typing Speed Test</h1> <!-- 页面大标题：打字测速 -->
+    <div class="box">
+        <div>Times:<div class="Times">00:00</div></div>  <!-- 计时区域 -->
+        <div>WPM:  <div class="WPM">0</div></div> <!-- 打字速度WPM区域 -->
+        <div>Accuracy: <div class="Accuracy">100%</div></div> <!-- 准确率区域 -->
+    </div>
+
+    <div class="text"></div> <!-- 用来展示目标文字，每个字符包裹span -->
+
+    <textarea name="text" id="input"></textarea> <!-- 打字输入框 -->
+    <button class="Restart">Restart</button> <!-- 重置按钮 -->
+    
+    <script>
+        // 获取页面元素
+        const Times = document.querySelector('.Times')
+        const WPM = document.querySelector('.WPM')
+        const Accuracy = document.querySelector('.Accuracy')
+        const input = document.querySelector('#input')
+        const Restart = document.querySelector('.Restart')
+        const text = document.querySelector('.text')
+
+        // 目标打字文本
+        const targetContent = 'hello world'
+        let gameStart = false // 是否已经开始游戏，默认false未开始
+        let timer = null // 定时器变量
+        let timeStart = null // 记录开始的时间戳
+
+        // 初始化游戏函数：重置所有数据、文字、输入框
+        function initgame(){
+            gameStart = false // 标记游戏未开始
+            clearInterval(timer) // 清除之前的定时器，防止多个定时器同时跑
+            timeStart = null // 清空开始时间戳
+            Times.textContent = '00:00' // 时间重置为00:00
+            WPM.textContent = '0' // 速度重置为0
+            Accuracy.textContent = '100%' // 准确率重置100%
+            text.innerHTML = '' // 清空文字容器
+
+            // 把目标字符串拆成单个字符，逐个创建span放到页面
+            targetContent.split('').forEach(function(char){
+                const span = document.createElement('span') // 创建span标签
+                span.textContent = char // span里面放单个字符
+                text.appendChild(span) // 把span追加到text容器
+            })
+            input.value = '' // 清空输入框内容
+        }
+
+        // 开始计时函数
+        function startTime(){
+            timeStart = Date.now() // Date.now()带括号，获取当前时间戳（毫秒）
+            timer = setInterval(function(){
+                // 计算已经过去多少秒
+                const seconds = (Date.now() - timeStart) / 1000
+                // 转成分钟，用于WPM计算
+                const minutes = seconds / 60
+                // 格式化时间为 00:00 分:秒
+                const sec = Math.floor(seconds % 60)
+                const min = Math.floor(seconds / 60)
+                Times.textContent = `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
+
+                // 获取所有正确字符数量
+                const correctCount = document.querySelectorAll('.text .correct').length
+                updatewpm(correctCount, minutes) // 更新WPM速度
+            },100) // 每100ms刷新一次
+        }
+
+        // 更新WPM打字速度函数
+        // WPM标准公式：(正确字符数 / 5) ÷ 分钟数，英文默认5个字符算1个单词
+        function updatewpm(correctChars, minutes){
+            if(minutes === 0){
+                WPM.textContent = '0'
+                return
+            }
+            const wpm = Math.round((correctChars / 5) / minutes)
+            WPM.textContent = isFinite(wpm) ? wpm : 0
+        }
+
+        // 输入框输入事件
+        input.addEventListener('input',function(){
+            // 如果游戏还没开始，触发计时
+            if(!gameStart){
+                startTime()
+                gameStart = true
+            }
+
+            const inputText = input.value // 获取用户已经输入的内容
+            const charspans = text.querySelectorAll('span') // 获取所有字符span
+            let correctCounts = 0 // 统计正确字符数量，初始0
+
+            // 遍历每一个目标字符span
+            charspans.forEach(function(span,index){
+                // 如果用户当前位置有输入，并且字符相等 → 正确
+                if(inputText[index] === targetContent[index]){
+                    span.classList.add('correct')
+                    span.classList.remove('wrong')
+                    correctCounts++ // 正确数量+1
+                }else if(inputText[index] !== undefined){
+                    // 用户这里输入了，但是字符不对 → 错误
+                    span.classList.add('wrong')
+                    span.classList.remove('correct')
+                }else{
+                    // 用户还没打到这个位置，清空样式
+                    span.classList.remove('wrong','correct')
+                }
+            })
+
+            const totalTyped = inputText.length // 用户一共输入了多少字符
+            // 计算准确率，没输入的时候100%
+            const accuracy = totalTyped === 0 ? 100 : Math.round((correctCounts / totalTyped) * 100)
+            Accuracy.textContent = `${accuracy}%`
+
+            // 输入长度等于目标文本，代表打完，停止计时
+            if(inputText.length === targetContent.length){
+                clearInterval(timer)
+            }
+        })
+
+        // 重置按钮点击事件（放在外面，只绑定一次！）
+        Restart.addEventListener('click',initgame)
+
+        // 页面加载完成，初始化一次
+        initgame()
+    </script>
+</body>
+</html>
